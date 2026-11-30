@@ -93,22 +93,24 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Build and push
+      - name: Build images
         run: |
-          az acr login -n crridgelineprodcus01
           R=crridgelineprodcus01.azurecr.io
           docker build --pull --no-cache -t $R/ridgeline-storefront:${{ steps.v.outputs.tag }} app/storefront
           docker build --pull --no-cache -t $R/ridgeline-waf:${{ steps.v.outputs.tag }} app/waf
+      - name: Vulnerability scan (Trivy, fail on fixable HIGH/CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress \
+            crridgelineprodcus01.azurecr.io/ridgeline-storefront:${{ steps.v.outputs.tag }} | tee trivy.txt
+          echo '### Trivy scan (storefront)' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY; tail -40 trivy.txt >> $GITHUB_STEP_SUMMARY; echo '```' >> $GITHUB_STEP_SUMMARY
+      - name: Push images
+        run: |
+          az acr login -n crridgelineprodcus01
+          R=crridgelineprodcus01.azurecr.io
           docker push $R/ridgeline-storefront:${{ steps.v.outputs.tag }}
           docker push $R/ridgeline-waf:${{ steps.v.outputs.tag }}
-      - name: Vulnerability scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: crridgelineprodcus01.azurecr.io/ridgeline-storefront:${{ steps.v.outputs.tag }}
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
-          format: table
 
   release:
     name: Blue-green release to production
