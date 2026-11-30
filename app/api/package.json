@@ -1,0 +1,17 @@
+{
+  "name": "ridgeline-api",
+  "version": "1.0.0",
+  "description": "Ridgeline Outfitters API (application tier, Azure Functions Flex Consumption)",
+  "private": true,
+  "main": "src/functions/*.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@azure/functions": "^4.6.0",
+    "@azure/identity": "^4.5.0",
+    "@azure/storage-blob": "^12.26.0",
+    "pg": "^8.13.1"
+  }
+}
