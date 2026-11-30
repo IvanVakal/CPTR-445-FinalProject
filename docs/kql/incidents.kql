@@ -1,0 +1,10 @@
+// TRB-2 correlated timeline: every log source on one time axis for an incident window.
+let start = datetime(2026-12-01T00:00:00Z); let stop = datetime(2026-12-01T02:00:00Z);
+union
+  (AzureActivity | where TimeGenerated between (start..stop) | project TimeGenerated, Source="ActivityLog", Detail=strcat(OperationNameValue, " ", ActivityStatusValue, " by ", Caller)),
+  (ContainerAppSystemLogs_CL | where TimeGenerated between (start..stop) | project TimeGenerated, Source="ContainerApps-System", Detail=strcat(RevisionName_s, " ", Reason_s, " ", Log_s)),
+  (ContainerAppConsoleLogs_CL | where TimeGenerated between (start..stop) and Log_s has_any ("error","denied","failed") | project TimeGenerated, Source=strcat("App-", ContainerName_s), Detail=Log_s),
+  (FunctionAppLogs | where TimeGenerated between (start..stop) and Level in ("Error","Warning") | project TimeGenerated, Source="API", Detail=Message),
+  (AppAvailabilityResults | where TimeGenerated between (start..stop) and Success == false | project TimeGenerated, Source="AvailabilityTest", Detail=strcat(Location, " ", Message)),
+  (AzureDiagnostics | where TimeGenerated between (start..stop) and Category == "NetworkSecurityGroupEvent" | project TimeGenerated, Source="NSG", Detail=strcat(ruleName_s, " ", type_s))
+| order by TimeGenerated asc

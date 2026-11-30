@@ -1,0 +1,4 @@
+// OPS-6 showback is produced from Cost Management (not Log Analytics):
+//   az costmanagement query --type ActualCost --timeframe Custom --time-period from=2026-11-01 to=2026-12-31 \
+//     --scope /subscriptions/<sub> --dataset-grouping name=CostCenter type=TagKey
+// See scripts/evidence/cost-showback.sh

@@ -1,0 +1,23 @@
+// OPS-2 baseline queries (Log Analytics workspace log-ridgeline-prod-cus-01). Run over the last 48h.
+
+// Response time (storefront, from the JSON request log), p50/p95/p99 per hour
+ContainerAppConsoleLogs_CL
+| where ContainerName_s == "storefront"
+| extend j = parse_json(Log_s) | where tostring(j.msg) == "request"
+| summarize requests=count(), p50=percentile(todouble(j.ms),50), p95=percentile(todouble(j.ms),95), p99=percentile(todouble(j.ms),99) by bin(TimeGenerated, 1h)
+| order by TimeGenerated asc
+
+// CPU (cores), memory (bytes), network (bytes) for the web tier, per hour
+AzureMetrics
+| where ResourceProvider == "MICROSOFT.APP" and MetricName in ("UsageNanoCores","WorkingSetBytes","RxBytes","TxBytes","Replicas","Requests")
+| summarize avg(Average), max(Maximum), sum(Total) by MetricName, bin(TimeGenerated, 1h)
+| order by MetricName asc, TimeGenerated asc
+
+// Database CPU, memory, storage, connections, network
+AzureMetrics
+| where ResourceProvider == "MICROSOFT.DBFORPOSTGRESQL" and MetricName in ("cpu_percent","memory_percent","storage_percent","disk_iops_consumed_percentage","active_connections","network_bytes_ingress","network_bytes_egress")
+| summarize avg=avg(Average), p95=percentile(Average,95), max=max(Maximum) by MetricName
+
+// Availability test results (OPS-7)
+AppAvailabilityResults
+| summarize runs=count(), passed=countif(Success == true), availability=100.0*countif(Success == true)/count(), avgMs=avg(DurationMs) by bin(TimeGenerated, 1d)
