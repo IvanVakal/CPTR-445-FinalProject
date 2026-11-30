@@ -1,0 +1,47 @@
+# Cold-site recovery into West US 3 (BCD-3, BCD-5). Builds the whole environment from the repository,
+# rebuilds images from source (the Central US registry is assumed lost) and restores the newest
+# hourly database export. Job timestamps give the measured RTO.
+name: dr-failover
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type FAILOVER to build the recovery site'
+        required: true
+permissions:
+  id-token: write
+  contents: read
+env:
+  DB_ADMIN_OBJECT_ID: ${{ vars.DB_ADMIN_OBJECT_ID }}
+  DB_ADMIN_UPN: ${{ secrets.DB_ADMIN_UPN }}
+  ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+  PIPELINE_PRINCIPAL_ID: ${{ vars.PIPELINE_PRINCIPAL_ID }}
+jobs:
+  failover:
+    if: inputs.confirm == 'FAILOVER'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - run: echo "DR start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: 1. Build recovery infrastructure in West US 3
+        run: scripts/deploy.sh dr infra
+      - name: 2. Rebuild images from source into the DR registry
+        run: |
+          az acr login -n crridgelinedrwus301
+          R=crridgelinedrwus301.azurecr.io; T=$(cat VERSION)-dr${{ github.run_number }}
+          docker build --pull -t $R/ridgeline-storefront:$T app/storefront && docker push $R/ridgeline-storefront:$T
+          docker build --pull -t $R/ridgeline-waf:$T app/waf && docker push $R/ridgeline-waf:$T
+          echo "TAG=$T" >> $GITHUB_ENV
+      - name: 3. Deploy app; API restores newest export on first start
+        env:
+          APP_VERSION: ${{ env.TAG }}
+        run: scripts/deploy.sh dr release $TAG
+      - run: echo "DR end $(date -u +%Y-%m-%dT%H:%M:%SZ)"

@@ -1,0 +1,141 @@
+# CI/CD pipeline (AUT-2, AUT-3, AUT-4, AUT-5, AUT-7)
+#   push to main  -> test -> infra -> build + scan -> blue-green release (staging revision -> smoke test gate -> production) -> tag
+#   Sunday 08:00 UTC (maintenance window) -> same pipeline rebuilds images on the newest patched base images
+#   pull request  -> tests, lint and secret scan only
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md', 'evidence/**']
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 8 * * 0'
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # OIDC login to Azure: no stored cloud credentials
+  contents: write   # create release tags
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+env:
+  DB_ADMIN_OBJECT_ID: ${{ vars.DB_ADMIN_OBJECT_ID }}
+  DB_ADMIN_UPN: ${{ secrets.DB_ADMIN_UPN }}
+  ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+  PIPELINE_PRINCIPAL_ID: ${{ vars.PIPELINE_PRINCIPAL_ID }}
+  CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+  BIND_CERTIFICATE: ${{ vars.BIND_CERTIFICATE }}
+
+jobs:
+  test:
+    name: Test, lint and secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Storefront unit tests
+        working-directory: app/storefront
+        run: npm ci --no-audit --no-fund && npm test
+      - name: API unit tests
+        working-directory: app/api
+        run: npm ci --no-audit --no-fund && npm test
+      - name: Dependency audit (fail on high/critical)
+        run: |
+          (cd app/storefront && npm audit --omit=dev --audit-level=high)
+          (cd app/api && npm audit --omit=dev --audit-level=high)
+      - name: Bicep build and lint
+        run: |
+          az bicep install
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep build --file infra/governance.bicep --stdout > /dev/null
+          az bicep lint --file infra/main.bicep
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  infra:
+    name: Infrastructure (Bicep)
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: scripts/deploy.sh prod infra
+
+  build:
+    name: Build, scan and push images
+    needs: infra
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Compute version (AUT-7)
+        run: |
+          V=$(cat VERSION)
+          if [ "${{ github.event_name }}" = schedule ]; then V="$V-p$(date -u +%Y%m%d)"; fi
+          echo "version=$V" >> $GITHUB_OUTPUT
+          echo "tag=$V-${{ github.run_number }}" >> $GITHUB_OUTPUT
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build and push
+        run: |
+          az acr login -n crridgelineprodcus01
+          R=crridgelineprodcus01.azurecr.io
+          docker build --pull --no-cache -t $R/ridgeline-storefront:${{ steps.v.outputs.tag }} app/storefront
+          docker build --pull --no-cache -t $R/ridgeline-waf:${{ steps.v.outputs.tag }} app/waf
+          docker push $R/ridgeline-storefront:${{ steps.v.outputs.tag }}
+          docker push $R/ridgeline-waf:${{ steps.v.outputs.tag }}
+      - name: Vulnerability scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: crridgelineprodcus01.azurecr.io/ridgeline-storefront:${{ steps.v.outputs.tag }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+  release:
+    name: Blue-green release to production
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy (staging revision -> smoke test gate -> promote)
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+        run: scripts/deploy.sh prod release ${{ needs.build.outputs.tag }}
+      - name: Tag release (AUT-7)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(cat VERSION)
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then
+            git tag "$V" && git push origin "$V"
+            gh release create "$V" --title "$V" --notes "Deployed to production by run ${{ github.run_number }} (image tag ${{ needs.build.outputs.tag }})."
+          fi
