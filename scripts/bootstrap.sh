@@ -23,6 +23,12 @@ PIPE_PRINCIPAL=$(az identity show -g "$RG" -n id-ridgeline-github-cus-01 --query
 az identity federated-credential create -g "$RG" --identity-name id-ridgeline-github-cus-01 -n github-main \
   --issuer https://token.actions.githubusercontent.com --subject "repo:$REPO:ref:refs/heads/main" \
   --audiences api://AzureADTokenExchange -o none 2>/dev/null || true
+# GitHub may send the immutable-ID subject format (owner@ownerId/repo@repoId); trust that form too.
+OWNER_ID=$(gh api "repos/$REPO" -q .owner.id); REPO_ID=$(gh api "repos/$REPO" -q .id)
+az identity federated-credential create -g "$RG" --identity-name id-ridgeline-github-cus-01 -n github-main-immutable \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject "repo:${REPO%%/*}@$OWNER_ID/${REPO#*/}@$REPO_ID:ref:refs/heads/main" \
+  --audiences api://AzureADTokenExchange -o none 2>/dev/null || true
 
 az role assignment create --assignee-object-id "$PIPE_PRINCIPAL" --assignee-principal-type ServicePrincipal \
   --role Contributor --scope "/subscriptions/$SUB" -o none
