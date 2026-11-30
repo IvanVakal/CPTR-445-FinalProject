@@ -19,4 +19,4 @@ param dbAdminUpn = readEnvironmentVariable('DB_ADMIN_UPN')
 param pipelinePrincipalId = readEnvironmentVariable('PIPELINE_PRINCIPAL_ID', '')
 param alertEmail = readEnvironmentVariable('ALERT_EMAIL')
 param customDomain = readEnvironmentVariable('DR_CUSTOM_DOMAIN', '')
-param bindCertificate = bool(readEnvironmentVariable('BIND_CERTIFICATE', 'false'))
+param bindCertificate = readEnvironmentVariable('BIND_CERTIFICATE', 'false') == 'true'
