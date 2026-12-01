@@ -1,0 +1,13 @@
+# SEC-4 MFA evidence, collected 2026-12-01T04:21:45Z
+$ az account get-access-token | decode claims upn, tid, amr, acrs, iat (token not shown)
+{
+  "upn": "ivanav@southern.edu",
+  "tid": "8143a300-2c64-4dd4-bb14-bcd3f04c1963",
+  "amr": [
+    "mfa"
+  ],
+  "acrs": [
+    "p1"
+  ],
+  "iat": "2026-12-01T03:09:15+00:00"
+}
