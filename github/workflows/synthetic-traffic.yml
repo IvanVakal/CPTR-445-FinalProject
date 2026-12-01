@@ -1,0 +1,20 @@
+name: synthetic-traffic
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Browse the store like a shopper
+        run: |
+          U=https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io
+          A="ridgeline-synthetic-shopper"
+          for p in / "/?q=jacket" /product/1 /product/2 /cart /health; do
+            curl -s -o /dev/null -w "%{http_code} $p\n" -A "$A" "$U$p"
+            sleep 2
+          done
