@@ -32,8 +32,9 @@ az identity federated-credential create -g "$RG" --identity-name id-ridgeline-gi
 
 az role assignment create --assignee-object-id "$PIPE_PRINCIPAL" --assignee-principal-type ServicePrincipal \
   --role Contributor --scope "/subscriptions/$SUB" -o none
-# AcrPull, AcrPush, Key Vault Secrets User, Storage Blob Data Reader/Contributor/Owner, Queue + Table Data Contributor
-ALLOWED="7f951dda-4ed3-4680-a7ca-43fe172d538d, 8311e382-0749-4cb8-b61a-304f252e45ec, 4633458b-17de-408a-b874-0445c86b69e6, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1, ba92f5b4-2d11-453d-a403-e96b0029c9fe, b7e6dc6d-f1e8-4753-8033-0f276bb0955b, 974c5e8b-45b9-4653-ba55-5f855dd0fb88, 0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3"
+# AcrPull, AcrPush, Key Vault Secrets User, Storage Blob Data Reader/Contributor/Owner, Queue + Table Data Contributor,
+# Azure Maps Data Reader (added by CR-011)
+ALLOWED="7f951dda-4ed3-4680-a7ca-43fe172d538d, 8311e382-0749-4cb8-b61a-304f252e45ec, 4633458b-17de-408a-b874-0445c86b69e6, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1, ba92f5b4-2d11-453d-a403-e96b0029c9fe, b7e6dc6d-f1e8-4753-8033-0f276bb0955b, 974c5e8b-45b9-4653-ba55-5f855dd0fb88, 0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3, 423170ca-a8f6-4b0f-8487-9e4eb8f49bfa"
 COND="((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {$ALLOWED})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {$ALLOWED}))"
 az role assignment create --assignee-object-id "$PIPE_PRINCIPAL" --assignee-principal-type ServicePrincipal \
   --role "Role Based Access Control Administrator" --scope "/subscriptions/$SUB" \
