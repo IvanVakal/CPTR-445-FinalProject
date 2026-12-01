@@ -58,3 +58,17 @@ If the IC cannot be reached within 15 min, the course instructor (acting operato
 1. `az postgres flexible-server restore -g rg-ridgeline-prod-cus-01 -n psql-ridgeline-prod-cus-01-pitr --source-server psql-ridgeline-prod-cus-01 --restore-time <UTC>`
 2. Point the API at it: `az functionapp config appsettings set -g rg-ridgeline-prod-cus-01 -n func-ridgeline-api-prod-cus-01 --settings PGHOST=psql-ridgeline-prod-cus-01-pitr.postgres.database.azure.com`
 3. Verify with `/health/deep` and the order count; keep the original server for 7 days, then delete it under a change request.
+
+## Findings from the 2026-12-01 drill (must be fixed before the 4-hour RTO can be promised)
+
+1. **Container Apps environment limit.** Azure for Students allows one Container Apps environment per subscription;
+   production uses it, so the cold site cannot create its web tier (`MaxNumberOfGlobalEnvironmentsInSubExceeded`).
+   Fix: host the DR web tier on App Service for Containers (B1) in West US 3, or use a separate DR subscription.
+2. **DR database SKU.** `Standard_B1ms` was rejected in West US 3 for this subscription although `list-skus` shows it.
+   Fix: test-create the DR SKU in advance; parameterize the SKU per region (fallback B2s / D2s_v3).
+3. **Export freshness.** Before any planned drill or failback run a manual export; never restart the API at :00.
+   Add an alert when the newest export is older than 70 minutes.
+
+**Interim decision (D3) until finding 1 is fixed:** if Central US is lost, show a maintenance page, keep the hourly
+exports in West US 3 safe, and recover in Central US when the region returns. Tell the client the 4-hour RTO for a
+full regional loss is not guaranteed until the DR web tier is redesigned.

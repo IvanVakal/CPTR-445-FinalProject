@@ -4,3 +4,15 @@ Last hourly export before the drill: hourly/2026-12-01T030000Z.json.gz (db-expor
 [2026-12-01T03:14:46Z] T0: simulated loss of Central US declared (decision point D3); starting dr-failover workflow
 https://github.com/IvanVakal/CPTR-445-FinalProject/actions/runs/46567087931
 run 46567087931 created 2026-12-01T03:14:48Z
+[2026-12-01T03:14:56Z] workflow run 46567087931: DR start
+[2026-12-01T03:15:29Z] step 1: infra deploy env=dr (scripts/deploy.sh dr infra) into empty rg-ridgeline-dr-wus3-01
+[2026-12-01T03:21:20Z] step 1 FAILED after 5 min 51 s:
+   - Microsoft.App/managedEnvironments cae-ridgeline-dr-wus3-01: MaxNumberOfGlobalEnvironmentsInSubExceeded
+     "The subscription cannot have more than 1 Container App Environments."
+   - Microsoft.DBforPostgreSQL/flexibleServers psql-ridgeline-dr-wus3-01: "Specified SKU is not supported in this region."
+     (Standard_B1ms is listed by list-skus for westus3 but the create request was rejected for this subscription)
+   Created successfully before the failure: VNet 10.20.0.0/16 + 3 subnets + 3 NSGs, private DNS zone + link,
+   Key Vault, ACR crridgelinedrwus301, storage stridgelinewebdrwus302 and stridgelinefndrwus301,
+   Function App func-ridgeline-api-dr-wus3-01 (+ plan), Log Analytics + App Insights.
+[2026-12-01T03:21:25Z] workflow ended: failure (T0 + 6 min 39 s). Recovery site NOT serving; RTO not achieved in this drill.
+Data at risk at T0: everything after the 03:00:02Z export (order #7, placed 03:14:42Z) -> 14 min 44 s of data.

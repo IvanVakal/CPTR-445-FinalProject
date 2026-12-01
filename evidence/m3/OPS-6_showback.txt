@@ -1,0 +1,19 @@
+Showback by CostCenter, 2026-11-01 .. 2026-12-01 (USD)
+(untagged)       ch04-security-lab                3.21
+(untagged)       ch09-ts-rg                       0.01
+(untagged)       ch10-net-rg                      0.01
+(untagged)       chatrooms-rg                     0.00
+(untagged)       networkwatcherrg                 0.00
+cc-100-web       rg-ridgeline-caeinfra-prod-cus-01     0.01
+cc-200-data      rg-ridgeline-dr-wus3-01          0.00
+cc-300-shared    rg-ridgeline-dr-wus3-01          0.00
+cc-100-web       rg-ridgeline-prod-cus-01         0.00
+cc-200-data      rg-ridgeline-prod-cus-01         0.01
+cc-300-shared    rg-ridgeline-prod-cus-01         0.03
+---
+cc-300-shared                                     0.03
+cc-100-web                                        0.01
+cc-200-data                                       0.01
+(untagged)                                        3.23
+TOTAL                                             3.27
+Budget 50.0 USD, spent 3.23 USD (6.5%)
