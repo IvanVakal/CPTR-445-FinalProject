@@ -103,7 +103,7 @@ function ensureSchema(log = console) {
       try {
         await client.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
         const { rows } = await client.query('SELECT (SELECT count(*) FROM products)::int AS p, (SELECT count(*) FROM orders)::int AS o');
-        if (process.env.RESTORE_ON_EMPTY === 'true' && rows[0].o === 0) {
+        if (String(process.env.RESTORE_ON_EMPTY).toLowerCase() === 'true' && rows[0].o === 0) {
           const r = await restoreLatest(client, log);
           if (r) return;
         }

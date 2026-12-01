@@ -83,7 +83,7 @@ app.http('orders', {
 app.timer('dbExport', {
   schedule: '0 0 * * * *',
   handler: async (timer, ctx) => {
-    if (process.env.EXPORT_ENABLED !== 'true') return;
+    if (String(process.env.EXPORT_ENABLED).toLowerCase() !== 'true') { ctx.log('db-export skipped: EXPORT_ENABLED is not true'); return; }
     try {
       await ensureSchema(ctx);
       await exportAll(ctx);

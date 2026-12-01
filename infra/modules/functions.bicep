@@ -99,8 +99,8 @@ resource func 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'PGUSER', value: funcName }
         { name: 'APP_VERSION', value: appVersion }
         { name: 'DR_STORAGE_ACCOUNT', value: drExportStorageName }
-        { name: 'EXPORT_ENABLED', value: string(exportEnabled) }
-        { name: 'RESTORE_ON_EMPTY', value: string(restoreOnEmpty) }
+        { name: 'EXPORT_ENABLED', value: exportEnabled ? 'true' : 'false' }
+        { name: 'RESTORE_ON_EMPTY', value: restoreOnEmpty ? 'true' : 'false' }
       ]
     }
   }
