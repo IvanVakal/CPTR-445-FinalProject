@@ -134,9 +134,6 @@ h1.title{font:700 30px var(--head);text-transform:uppercase;letter-spacing:.04em
 .cart-table img{width:56px;height:56px;object-fit:contain;background:var(--fog)}
 .cart-table tfoot td{font:20px var(--serif);border:0}
 .checkout{display:grid;grid-template-columns:1.2fr 1fr;gap:34px}
-.suggest-wrap{position:relative;margin:6px 0 14px}.suggest-wrap input{width:100%;margin:0}
-.suggest{position:absolute;left:0;right:0;top:100%;z-index:20;list-style:none;margin:2px 0 0;padding:4px 0;background:#fff;border:1px solid #cfcabd;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:240px;overflow:auto}
-.suggest li{padding:8px 12px;cursor:pointer;font-size:14px;color:#222}.suggest li[aria-selected=true],.suggest li:hover{background:#efe9dc}
 @media (max-width:760px){.checkout{grid-template-columns:1fr}}
 .form{background:var(--fog);padding:24px}
 .form label{display:block;font:700 10px var(--head);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
@@ -249,10 +246,9 @@ function cartPage(lines, total) {
 <div class="checkout"><form method="post" action="/checkout" class="form"><h2 class="up" style="margin-top:0;font-size:16px">Checkout</h2>
 <label for="name">Full name<input id="name" name="name" required maxlength="100" autocomplete="name"></label>
 <label for="email">Email<input id="email" name="email" type="email" required maxlength="200" autocomplete="email"></label>
-<label for="address">Shipping address</label><div class="suggest-wrap"><input id="address" name="address" required maxlength="300" placeholder="Start typing your street address" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="address-list" aria-expanded="false"><ul id="address-list" class="suggest" role="listbox" aria-label="Address suggestions" hidden></ul></div>
+<label for="address">Shipping address<textarea id="address" name="address" required maxlength="300" rows="3" autocomplete="street-address"></textarea></label>
 <button class="btn">Place order</button></form>
-<div><p class="note">Payment is taken on our payment provider's hosted page (test mode); card numbers never reach this site.</p><p class="note">Free shipping on orders over $75.</p><a class="btn dark" href="/">Keep shopping</a></div></div></div>
-<script src="/assets/checkout.js" defer></script>`;
+<div><p class="note">Payment is taken on our payment provider's hosted page (test mode); card numbers never reach this site.</p><p class="note">Free shipping on orders over $75.</p><a class="btn dark" href="/">Keep shopping</a></div></div></div>`;
 }
 
 const notice = (heading, html) => `<div class="wrap notice"><h1>${heading}</h1>${html}</div>`;
