@@ -1,0 +1,7 @@
+$ az lock list --query "[].{name:name,level:level,resource:id}" -o table
+# collected 2026-12-01T01:46:27Z
+Name                    Level         Resource
+----------------------  ------------  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+lock-psql-cannotdelete  CanNotDelete  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-ridgeline-prod-cus-01/providers/Microsoft.Authorization/locks/lock-psql-cannotdelete
+lock-kv-cannotdelete    CanNotDelete  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.KeyVault/vaults/kv-ridgeline-prod-cus/providers/Microsoft.Authorization/locks/lock-kv-cannotdelete
+

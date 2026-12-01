@@ -1,0 +1,12 @@
+$ curl -sS https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/health
+# collected 2026-12-01T01:45:23Z
+{"status":"ok","version":"1.1.0","revision":"ca-ridgeline-web-prod-cus--v1-1-0-9"}
+$ curl -sSI https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/ | grep -i x-app-version
+# collected 2026-12-01T01:45:24Z
+x-app-version: 1.1.0
+
+$ git tag -n
+# collected 2026-12-01T01:45:26Z
+v1.0.0          Scan images with Trivy CLI before pushing
+v1.1.0          Seed Key Vault session secret once instead of every run; strip npm from runtime image (SEC-9)
+

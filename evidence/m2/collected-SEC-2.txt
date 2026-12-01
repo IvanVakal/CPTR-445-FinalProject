@@ -1,0 +1,34 @@
+$ az storage account list -g rg-ridgeline-prod-cus-01 --query "[].{name:name,https:enableHttpsTrafficOnly,tls:minimumTlsVersion,sharedKey:allowSharedKeyAccess,blobEnc:encryption.services.blob.enabled,keySource:encryption.keySource}" -o table
+# collected 2026-12-01T01:45:59Z
+Name                    Https    Tls     SharedKey    BlobEnc    KeySource
+----------------------  -------  ------  -----------  ---------  -----------------
+stridgelinefnprodcus01  True     TLS1_2  False        True       Microsoft.Storage
+stridgelineprodcus01    True     TLS1_2  False        True       Microsoft.Storage
+
+$ az postgres flexible-server show -g rg-ridgeline-prod-cus-01 -n psql-ridgeline-prod-cus-01 --query "{storageEncryption:dataEncryption.type}"
+# collected 2026-12-01T01:46:01Z
+{
+  "storageEncryption": "SystemManaged"
+}
+
+$ az postgres flexible-server parameter show -g rg-ridgeline-prod-cus-01 -s psql-ridgeline-prod-cus-01 -n require_secure_transport --query "{name:name,value:value}"
+# collected 2026-12-01T01:46:01Z
+{
+  "name": "require_secure_transport",
+  "value": "on"
+}
+
+$ az postgres flexible-server parameter show -g rg-ridgeline-prod-cus-01 -s psql-ridgeline-prod-cus-01 -n ssl_min_protocol_version --query "{name:name,value:value}"
+# collected 2026-12-01T01:46:03Z
+{
+  "name": "ssl_min_protocol_version",
+  "value": "TLSv1.2"
+}
+
+$ az functionapp show -g rg-ridgeline-prod-cus-01 -n func-ridgeline-api-prod-cus-01 --query "{httpsOnly:httpsOnly,minTls:siteConfig.minTlsVersion}"
+# collected 2026-12-01T01:46:04Z
+{
+  "httpsOnly": null,
+  "minTls": null
+}
+

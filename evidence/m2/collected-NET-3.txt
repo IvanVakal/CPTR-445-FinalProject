@@ -1,0 +1,26 @@
+$ nmap -Pn -p 22,80,443,3389,5432 ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io 2>/dev/null || echo 'nmap not installed'; for p in 22 3389 5432; do nc -z -G 5 ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io $p && echo "$p OPEN" || echo "$p closed/filtered"; done
+# collected 2026-12-01T01:45:33Z
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-11-30 20:45 -0500
+Nmap scan report for ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io (57.167.35.84)
+Host is up (0.044s latency).
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   open     http
+443/tcp  open     https
+3389/tcp filtered ms-wbt-server
+5432/tcp filtered postgresql
+
+Nmap done: 1 IP address (1 host up) scanned in 2.39 seconds
+22 closed/filtered
+3389 closed/filtered
+5432 closed/filtered
+
+$ az postgres flexible-server show -g rg-ridgeline-prod-cus-01 -n psql-ridgeline-prod-cus-01 --query "{publicAccess:network.publicNetworkAccess,subnet:network.delegatedSubnetResourceId,dnsZone:network.privateDnsZoneArmResourceId}"
+# collected 2026-12-01T01:45:51Z
+{
+  "dnsZone": "/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Network/privateDnsZones/ridgeline-prod-cus.private.postgres.database.azure.com",
+  "publicAccess": "Disabled",
+  "subnet": "/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Network/virtualNetworks/vnet-ridgeline-prod-cus-01/subnets/snet-data-prod-cus"
+}
+

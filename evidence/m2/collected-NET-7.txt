@@ -1,0 +1,16 @@
+$ curl -sS -o /dev/null -w '%{http_code}\n' "https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/?q=<script>alert(1)</script>"
+# collected 2026-12-01T01:45:57Z
+403
+
+$ curl -sS -o /dev/null -w '%{http_code}\n' "https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/product/1%20UNION%20SELECT%20password%20FROM%20users"
+# collected 2026-12-01T01:45:57Z
+404
+
+$ curl -sS -o /dev/null -w '%{http_code}\n' "https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/../../etc/passwd"
+# collected 2026-12-01T01:45:58Z
+404
+
+$ curl -sS -o /dev/null -w '%{http_code}\n' https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/
+# collected 2026-12-01T01:45:58Z
+200
+

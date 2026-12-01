@@ -1,0 +1,9 @@
+# NET-7 WAF tests (ModSecurity + OWASP CRS, paranoia 1, blocking)  collected 2026-12-01T01:47:46Z
+normal page  GET /                                      -> HTTP 200
+normal product  GET /product/2                          -> HTTP 200
+XSS  ?q=<script>alert(1)</script>                       -> HTTP 403
+SQLi  ?id=1' OR '1'='1                                  -> HTTP 403
+SQLi  ?id=1 UNION SELECT password FROM users            -> HTTP 403
+path traversal  ?file=../../../../etc/passwd            -> HTTP 403
+command injection  ?cmd=;cat /etc/passwd                -> HTTP 403
+scanner user-agent: Nikto                               -> HTTP 403

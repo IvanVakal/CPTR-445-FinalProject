@@ -1,0 +1,22 @@
+# BCD-5 point-in-time restore drill (in region)
+Marker: order #6 (3 x Insulated Trail Bottle) placed 2026-12-01T01:48:2xZ; bottle stock 79 -> 76
+$ az postgres flexible-server restore -g rg-ridgeline-prod-cus-01 -n psql-ridgeline-prod-cus-01-pitr --source-server psql-ridgeline-prod-cus-01 --restore-time 2026-12-01T01:48:20Z
+PITR start 2026-12-01T01:49:34Z  end 2026-12-01T01:56:42Z  duration 428s  state Ready
+
+[2026-12-01T01:59:03Z] production (original server) bottle stock: 76 in stock
+$ az functionapp config appsettings set ... --settings PGHOST=psql-ridgeline-prod-cus-01-pitr.postgres.database.azure.com
+[2026-12-01T01:59:21Z] API pointed at restored server
+[2026-12-01T01:59:21Z] bottle stock read from RESTORED server: 76 in stock
+[2026-12-01T01:59:21Z] /health/deep: {"status":"ok","version":"1.1.0","api":{"status":"ok","version":"1.1.0","db":"ok","dbLatencyMs":2}}
+$ az functionapp config appsettings set ... --settings PGHOST=psql-ridgeline-prod-cus-01.postgres.database.azure.com   (switch back)
+[2026-12-01T01:59:51Z] switched back; bottle stock from original server: 76 in stock
+
+# Attempt 1 above is INCONCLUSIVE: the read happened before the app setting reached the running API instance.
+# Attempt 2: change setting, restart the API so every instance reconnects, read until stable.
+[2026-12-01T02:00:32Z] API pointed at restored server and restarted
+psql-ridgeline-prod-cus-01-pitr.postgres.database.azure.com
+[2026-12-01T02:00:35Z] stock: 76 in stock
+[2026-12-01T02:00:53Z] stock: 79 in stock
+[2026-12-01T02:00:53Z] RESULT restored server shows: 79 in stock
+[2026-12-01T02:01:01Z] switched back to the original server and restarted
+[2026-12-01T02:01:16Z] original server shows: 76 in stock

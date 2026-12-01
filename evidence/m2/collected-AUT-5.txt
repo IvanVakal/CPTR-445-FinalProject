@@ -1,0 +1,9 @@
+$ az postgres flexible-server show -g rg-ridgeline-prod-cus-01 -n psql-ridgeline-prod-cus-01 --query maintenanceWindow
+# collected 2026-12-01T01:45:26Z
+{
+  "customWindow": "Enabled",
+  "dayOfWeek": 0,
+  "startHour": 8,
+  "startMinute": 0
+}
+

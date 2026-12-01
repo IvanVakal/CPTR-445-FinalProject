@@ -1,0 +1,48 @@
+$ az resource list -g rg-ridgeline-prod-cus-01 --query "[].{name:name,type:type,location:location}" -o table
+# collected 2026-12-01T01:45:16Z
+Name                                                                                 Location
+-----------------------------------------------------------------------------------  ----------
+log-ridgeline-prod-cus-01                                                            centralus
+appi-ridgeline-prod-cus-01                                                           centralus
+stridgelineprodcus01                                                                 centralus
+kv-ridgeline-prod-cus                                                                centralus
+ridgeline-prod-cus.private.postgres.database.azure.com                               global
+nsg-web-prod-cus                                                                     centralus
+nsg-app-prod-cus                                                                     centralus
+nsg-data-prod-cus                                                                    centralus
+vnet-ridgeline-prod-cus-01                                                           centralus
+ridgeline-prod-cus.private.postgres.database.azure.com/link-vnet-ridgeline-prod-cus  global
+crridgelineprodcus01                                                                 centralus
+stridgelinefnprodcus01                                                               centralus
+asp-ridgeline-api-prod-cus-01                                                        centralus
+func-ridgeline-api-prod-cus-01                                                       centralus
+psql-ridgeline-prod-cus-01                                                           centralus
+id-ridgeline-web-prod-cus-01                                                         centralus
+cae-ridgeline-prod-cus-01                                                            centralus
+Application Insights Smart Detection                                                 global
+Failure Anomalies - appi-ridgeline-prod-cus-01                                       global
+id-ridgeline-github-cus-01                                                           centralus
+ca-ridgeline-web-prod-cus                                                            centralus
+avail-ridgeline-web-prod-cus                                                         centralus
+ag-ridgeline-prod-cus-01                                                             global
+alert-waf-blocks-prod-cus                                                            centralus
+alert-db-cpu-prod-cus                                                                global
+alert-web-5xx-prod-cus                                                               global
+alert-web-restarts-prod-cus                                                          global
+alert-availability-prod-cus                                                          global
+alert-api-errors-prod-cus                                                            centralus
+
+$ az deployment sub list --query "[?starts_with(name,'infra-') || starts_with(name,'release-')].{name:name,state:properties.provisioningState,time:properties.timestamp}" -o table
+# collected 2026-12-01T01:45:18Z
+Name                       State      Time
+-------------------------  ---------  --------------------------------
+release-prod-v1-1-0-9      Succeeded  2026-12-01T01:39:19.966714+00:00
+infra-prod-20261201012413  Succeeded  2026-12-01T01:30:04.837145+00:00
+infra-prod-20261201011410  Failed     2026-12-01T01:19:56.117553+00:00
+infra-prod-20261201010824  Failed     2026-12-01T01:13:42.266382+00:00
+infra-prod-20261201010137  Failed     2026-12-01T01:07:02.227762+00:00
+release-prod-v1-0-0-5      Succeeded  2026-11-30T22:21:15.207313+00:00
+infra-prod-20261130220627  Succeeded  2026-11-30T22:12:14.968110+00:00
+infra-prod-20261130215914  Succeeded  2026-11-30T22:04:58.106585+00:00
+infra-prod-20261130210826  Succeeded  2026-11-30T21:19:36.601856+00:00
+

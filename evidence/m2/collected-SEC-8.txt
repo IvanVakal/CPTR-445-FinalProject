@@ -1,0 +1,21 @@
+$ az policy assignment list --query "[].{name:displayName,enforcement:enforcementMode,scope:scope}" -o table
+# collected 2026-12-01T01:46:28Z
+Name                                                                       Enforcement    Scope
+-------------------------------------------------------------------------  -------------  ---------------------------------------------------
+Allowed resource deployment regions                                        Default        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Ridgeline: inherit the Project tag from the resource group if missing      Default        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Ridgeline: inherit the Environment tag from the resource group if missing  Default        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Ridgeline: inherit the Owner tag from the resource group if missing        Default        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Ridgeline: inherit the CostCenter tag from the resource group if missing   Default        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+ASC Default (subscription: 28ab2d83-400c-4ac0-ab61-0b76a19be644)           Default        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+
+$ az policy state summarize --query "policyAssignments[].{assignment:policyAssignmentId,nonCompliant:results.nonCompliantResources}" -o table
+# collected 2026-12-01T01:46:29Z
+Assignment                                                                                                                          NonCompliant
+----------------------------------------------------------------------------------------------------------------------------------  --------------
+/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/microsoft.authorization/policyassignments/pa-inherit-tag-project      2
+/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/microsoft.authorization/policyassignments/pa-inherit-tag-environment  2
+/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/microsoft.authorization/policyassignments/pa-inherit-tag-owner        2
+/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/microsoft.authorization/policyassignments/pa-inherit-tag-costcenter   4
+/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/microsoft.authorization/policyassignments/securitycenterbuiltin       10
+

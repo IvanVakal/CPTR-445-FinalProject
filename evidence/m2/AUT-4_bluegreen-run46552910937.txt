@@ -1,0 +1,166 @@
+# GitHub Actions run 46552910937, job "Blue-green release to production" (v1.1.0)
+##[group]Run scripts/deploy.sh prod release 1.1.0-9
+^[[36;1mscripts/deploy.sh prod release 1.1.0-9^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  DB_ADMIN_OBJECT_ID: 4e9e67fb-6b63-435b-9457-123ca1b80a56
+  DB_ADMIN_UPN: ***
+  ALERT_EMAIL: ***
+  PIPELINE_PRINCIPAL_ID: 8a47c5d0-ed94-48fc-8622-622a2a6d6c39
+  CUSTOM_DOMAIN: 
+  BIND_CERTIFICATE: 
+  APP_VERSION: 1.1.0
+##[endgroup]
+[2026-12-01T01:32:05Z] 1/5 deploying API package to func-ridgeline-api-prod-cus-01
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/abort-controller@2.2.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-auth@1.11.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-client@1.11.2',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-http-compat@2.5.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-paging@1.7.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-process@1.0.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-rest-pipeline@1.25.1',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-tracing@1.4.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-util@1.14.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/core-xml@1.6.1',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/identity@4.14.1',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/logger@1.4.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/storage-blob@12.34.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@azure/storage-common@12.5.0',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@typespec/ts-http-runtime@0.3.11',
+npm warn EBADENGINE   required: { node: '>=22.0.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+[2026-12-01T01:33:35Z] 2/5 uploading static content to stridgelineprodcus01
+
+[2026-12-01T01:33:37Z] 3/5 creating revision ca-ridgeline-web-prod-cus--v1-1-0-9 (live: ca-ridgeline-web-prod-cus--v1-0-0-5r)
+[2026-12-01T01:39:50Z] revision ca-ridgeline-web-prod-cus--v1-1-0-9 is Running
+
+/ Running ..
+| Running ..
+\ Running ..
+- Running ..
+/ Running ..
+| Running ..
+\ Running ..
+[2026-12-01T01:40:04Z] 4/5 smoke testing green revision at https://ca-ridgeline-web-prod-cus---staging.ashyplant-86e7e949.centralus.azurecontainerapps.io (production still on ca-ridgeline-web-prod-cus--v1-0-0-5r)
+Smoke testing https://ca-ridgeline-web-prod-cus---staging.ashyplant-86e7e949.centralus.azurecontainerapps.io (expect version 1.1.0)
+  PASS  GET /health reports version 1.1.0
+  PASS  GET /health/deep reaches API and database
+  PASS  GET / renders the catalog from the database
+  PASS  GET /product/1 renders
+  PASS  GET /static/tent.svg served from Blob Storage
+  PASS  WAF blocks an XSS probe with 403
+  PASS  Plain HTTP is not served (redirect or refused)
+Smoke tests passed
+[2026-12-01T01:40:14Z] 5/5 promoting ca-ridgeline-web-prod-cus--v1-1-0-9 to 100% (blue ca-ridgeline-web-prod-cus--v1-0-0-5r kept for rollback)
+^[[K
+/ Running ..
+| Running ..
+\ Running ..
+- Running ..
+/ Running ..
+| Running ..
+\ Running ..
+^[[K
+/ Running ..
+| Running ..
+\ Running ..
+- Running ..
+/ Running ..
+| Running ..
+\ Running ..
+^[[K
+/ Running ..
+| Running ..
+\ Running ..
+- Running ..
+/ Running ..
+| Running ..
+\ Running ..
+Smoke testing https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io (expect version 1.1.0)
+  PASS  GET /health reports version 1.1.0
+  PASS  GET /health/deep reaches API and database
+  PASS  GET / renders the catalog from the database
+  PASS  GET /product/1 renders
+  PASS  GET /static/tent.svg served from Blob Storage
+  PASS  WAF blocks an XSS probe with 403
+  PASS  Plain HTTP is not served (redirect or refused)
+Smoke tests passed
+[2026-12-01T01:42:00Z] release 1.1.0-9 live as ca-ridgeline-web-prod-cus--v1-1-0-9; previous revision ca-ridgeline-web-prod-cus--v1-0-0-5r deactivated (rollback: scripts/rollback.sh prod ca-ridgeline-web-prod-cus--v1-0-0-5r)
+^[[K
+##[group]Run V=v$(cat VERSION)
+^[[36;1mV=v$(cat VERSION)^[[0m
+^[[36;1mif ! git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then^[[0m
+^[[36;1m  git tag "$V" && git push origin "$V"^[[0m
+^[[36;1m  gh release create "$V" --title "$V" --notes "Deployed to production by run 9 (image tag 1.1.0-9)."^[[0m
+^[[36;1mfi^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  DB_ADMIN_OBJECT_ID: 4e9e67fb-6b63-435b-9457-123ca1b80a56
+  DB_ADMIN_UPN: ***
+  ALERT_EMAIL: ***
+  PIPELINE_PRINCIPAL_ID: 8a47c5d0-ed94-48fc-8622-622a2a6d6c39
+  CUSTOM_DOMAIN: 
+  BIND_CERTIFICATE: 
+  GH_TOKEN: ***
+##[endgroup]
+To https://github.com/IvanVakal/CPTR-445-FinalProject
+ * [new tag]         v1.1.0 -> v1.1.0
+https://github.com/IvanVakal/CPTR-445-FinalProject/releases/tag/v1.1.0

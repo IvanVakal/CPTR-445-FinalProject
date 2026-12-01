@@ -22,7 +22,9 @@ function getPool() {
       user: process.env.PGUSER,
       password: async () => (await credential.getToken('https://ossrdbms-aad.database.windows.net/.default')).token,
       ssl: { rejectUnauthorized: true },
-      max: 5,
+      // B1ms allows ~47 user connections. Flex max 10 instances x 3 = 30 leaves headroom for admin and
+      // monitoring sessions (load test 2026-12-01 exhausted the slots with max: 5; CR-007).
+      max: 3,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
     });

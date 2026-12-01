@@ -73,3 +73,12 @@ test('unknown category falls back to all products', () => withServer({}, async (
   const html = await (await fetch(`${base}/?category=<script>`)).text();
   assert.match(html, /Camp Lamp/);
 }));
+
+test('catalog is cached between page views (CR-007)', async () => {
+  let calls = 0;
+  const counting = (url, opts) => { if (url.endsWith('/products')) calls++; return fakeApi(url, opts); };
+  await withServer({ fetchImpl: counting }, async (base) => {
+    await fetch(`${base}/`); await fetch(`${base}/`); await fetch(`${base}/?category=packs`);
+  });
+  assert.equal(calls, 1);
+});

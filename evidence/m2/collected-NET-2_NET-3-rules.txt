@@ -1,0 +1,26 @@
+$ az network nsg rule list -g rg-ridgeline-prod-cus-01 --nsg-name nsg-<tier>-prod-cus -o table   (custom rules; Azure defaults 65000+ never reached because of Deny-All-Inbound 4096)
+# collected 2026-12-01T01:47:24Z
+== nsg-web-prod-cus
+Prio    Name                          Dir      Access    Proto    Src                Dst            Ports
+------  ----------------------------  -------  --------  -------  -----------------  -------------  -------
+100     Allow-HTTPS-Internet          Inbound  Allow     Tcp      Internet           10.10.10.0/24  443
+110     Allow-HTTP-Redirect-Internet  Inbound  Allow     Tcp      Internet           10.10.10.0/24  80
+120     Allow-AzureLoadBalancer       Inbound  Allow     *        AzureLoadBalancer  10.10.10.0/24  0-65535
+130     Allow-Web-IntraSubnet         Inbound  Allow     *        10.10.10.0/24      10.10.10.0/24  0-65535
+200     Deny-Mgmt-Ports-Internet      Inbound  Deny      Tcp      Internet           *              22,3389
+4096    Deny-All-Inbound              Inbound  Deny      *        *                  *
+== nsg-app-prod-cus
+Prio    Name                      Dir      Access    Proto    Src                Dst            Ports
+------  ------------------------  -------  --------  -------  -----------------  -------------  -------
+120     Allow-AzureLoadBalancer   Inbound  Allow     *        AzureLoadBalancer  10.10.11.0/24  0-65535
+130     Allow-App-IntraSubnet     Inbound  Allow     *        10.10.11.0/24      10.10.11.0/24  0-65535
+200     Deny-Mgmt-Ports-Internet  Inbound  Deny      Tcp      Internet           *              22,3389
+4096    Deny-All-Inbound          Inbound  Deny      *        *                  *
+== nsg-data-prod-cus
+Prio    Name                      Dir      Access    Proto    Src                Dst            Ports
+------  ------------------------  -------  --------  -------  -----------------  -------------  -------
+100     Allow-Postgres-From-App   Inbound  Allow     Tcp      10.10.11.0/24      10.10.12.0/24  5432
+120     Allow-AzureLoadBalancer   Inbound  Allow     *        AzureLoadBalancer  10.10.12.0/24  0-65535
+130     Allow-Data-IntraSubnet    Inbound  Allow     *        10.10.12.0/24      10.10.12.0/24  0-65535
+200     Deny-Mgmt-Ports-Internet  Inbound  Deny      Tcp      Internet           *              22,3389
+4096    Deny-All-Inbound          Inbound  Deny      *        *                  *

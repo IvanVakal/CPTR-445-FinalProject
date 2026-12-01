@@ -1,0 +1,28 @@
+$ echo | openssl s_client -connect ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io:443 -servername ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+# collected 2026-12-01T01:45:54Z
+subject=C=US, ST=WA, L=Redmond, O=Microsoft Corporation, CN=ashyplant-86e7e949.centralus.azurecontainerapps.io
+issuer=C=US, O=Microsoft Corporation, CN=Microsoft TLS G2 RSA CA OCSP 10
+notBefore=Nov 30 14:00:14 2026 GMT
+notAfter=Mar 10 13:00:14 2027 GMT
+
+$ curl -sS -o /dev/null -w 'http -> %{http_code} %{redirect_url}\n' http://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/health
+# collected 2026-12-01T01:45:54Z
+http -> 301 https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/health
+
+$ az monitor app-insights web-test list -g rg-ridgeline-prod-cus-01 --query "[].{name:name,freq:frequency,ssl:request.requestUrl,validation:validationRules}" -o json
+# collected 2026-12-01T01:45:54Z
+[
+  {
+    "freq": 900,
+    "name": "avail-ridgeline-web-prod-cus",
+    "ssl": "https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/health",
+    "validation": {
+      "contentValidation": null,
+      "expectedHttpStatusCode": 200,
+      "ignoreHttpStatusCode": null,
+      "sslCertRemainingLifetimeCheck": 14,
+      "sslCheck": true
+    }
+  }
+]
+

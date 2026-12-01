@@ -1,0 +1,99 @@
+$ az security pricing list --query "value[].{plan:name,tier:pricingTier}" -o table
+# collected 2026-12-01T01:46:30Z
+Plan                           Tier
+-----------------------------  --------
+VirtualMachines                Free
+SqlServers                     Free
+AppServices                    Free
+StorageAccounts                Free
+SqlServerVirtualMachines       Free
+KubernetesService              Free
+ContainerRegistry              Free
+KeyVaults                      Free
+Dns                            Free
+Arm                            Free
+OpenSourceRelationalDatabases  Free
+CosmosDbs                      Free
+Containers                     Free
+CloudPosture                   Standard
+Api                            Free
+AI                             Free
+Discovery                      Standard
+FoundationalCspm               Standard
+
+$ az security assessment list --query "[?status.code=='Unhealthy'].{rec:displayName,severity:metadata.severity,resource:resourceDetails.Id}" -o table
+# collected 2026-12-01T01:46:33Z
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+WARNING: Discriminator source is absent or null, use base class ResourceDetails.
+Rec                                                                                                              Resource
+---------------------------------------------------------------------------------------------------------------  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Update nginx                                                                                                     /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-waf-images-sha256:504bc3b2dae594351673fc4afc47ab2030d0a50958b676a107dfe7f7ae1b36c2
+Update nginx                                                                                                     /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-waf-images-sha256:d91d4f81fd660fe12470512314d71ad70a2dde6ed6ec27fbb20114400b57f94e
+Update @sigstore/core                                                                                            /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update brace-expansion                                                                                           /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update cross-spawn                                                                                               /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update diff                                                                                                      /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update glob                                                                                                      /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update ip-address                                                                                                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update minimatch                                                                                                 /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update pacote                                                                                                    /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update postcss-selector-parser                                                                                   /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update sigstore                                                                                                  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Update tar                                                                                                       /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01/securityentitydata/repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff5480b5d343376448ea663a613e9db5c561fbb9e9dc15
+Diagnostic logs in App Service should be enabled                                                                 /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/chatrooms-rg/providers/microsoft.web/sites/chatrooms-app-ivan
+Managed identity should be enabled on web apps                                                                   /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/chatrooms-rg/providers/microsoft.web/sites/chatrooms-app-ivan
+There should be more than one owner assigned to subscriptions                                                    /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Microsoft Defender for Storage plan should be enabled with Malware Scanning and Sensitive Data Threat Detection  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Email notification to subscription owner for high severity alerts should be enabled                              /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Microsoft Defender for Resource Manager should be enabled                                                        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Microsoft Defender for App Service should be enabled                                                             /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Email notification for high severity alerts should be enabled                                                    /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Subscriptions should have a contact email address for security issues                                            /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Privileged roles should not have permanent access at the subscription and resource group level                   /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/Microsoft.Security/pricings/CloudPosture/securityentitydata/4e9e67fb-6b63-435b-9457-123ca1b80a56
+Authentication should be enabled on Azure Container Apps                                                         /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.App/containerApps/ca-ridgeline-web-prod-cus
+Azure Container Apps should not be exposed to the public internet unless required                                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.App/containerApps/ca-ridgeline-web-prod-cus
+Privileged roles should not have permanent access at the subscription and resource group level                   /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/providers/Microsoft.Security/pricings/CloudPosture/securityentitydata/bc4489cf-5799-49e5-999f-5e01408f7520
+

@@ -5,8 +5,8 @@ cd "$(dirname "$0")/../.."
 source scripts/env.sh prod
 SUB=$(az account show --query id -o tsv)
 O=evidence/m2; mkdir -p $O
-run() { local f=$O/$1.txt; shift; { echo "\$ $*"; echo "# collected $(ts)"; eval "$@"; echo; } >> "$f" 2>&1; }
-rm -f $O/*.txt
+run() { local f=$O/collected-$1.txt; shift; { echo "\$ $*"; echo "# collected $(ts)"; eval "$@"; echo; } >> "$f" 2>&1; }
+rm -f $O/collected-*.txt  # only this script's own output files
 FQDN=$(az containerapp show -g $RG -n $APP --query properties.configuration.ingress.fqdn -o tsv)
 
 run AUT-1 "az resource list -g $RG --query \"[].{name:name,type:type,location:location}\" -o table"
@@ -18,7 +18,7 @@ run AUT-7 "curl -sS https://$FQDN/health"
 run AUT-7 "curl -sSI https://$FQDN/ | grep -i x-app-version"
 run AUT-7 "git tag -n"
 run AUT-5 "az postgres flexible-server show -g $RG -n psql-ridgeline-prod-cus-01 --query maintenanceWindow"
-run NET-2_NET-3 "for n in web app data; do az network nsg rule list -g $RG --nsg-name nsg-\$n-prod-cus --query \"sort_by([], &priority)[].{nsg:'nsg-'+'\$n',prio:priority,name:name,dir:direction,access:access,src:sourceAddressPrefix,dst:destinationAddressPrefix,ports:join(',',destinationPortRanges || [destinationPortRange])}\" -o table; done"
+run NET-2_NET-3 "for n in web app data; do echo \"== nsg-\$n-prod-cus\"; az network nsg rule list -g $RG --nsg-name nsg-\$n-prod-cus --query \"sort_by(@, &priority)[].{prio:priority,name:name,dir:direction,access:access,proto:protocol,src:sourceAddressPrefix,dst:destinationAddressPrefix,ports:join(',',destinationPortRanges)}\" -o table; done"
 run NET-2_NET-3 "az network vnet subnet list -g $RG --vnet-name vnet-ridgeline-prod-cus-01 --query \"[].{subnet:name,prefix:addressPrefix,nsg:networkSecurityGroup.id}\" -o table"
 run NET-3 "nmap -Pn -p 22,80,443,3389,5432 $FQDN 2>/dev/null || echo 'nmap not installed'; for p in 22 3389 5432; do nc -z -G 5 $FQDN \$p && echo \"\$p OPEN\" || echo \"\$p closed/filtered\"; done"
 run NET-3 "az postgres flexible-server show -g $RG -n psql-ridgeline-prod-cus-01 --query \"{publicAccess:network.publicNetworkAccess,subnet:network.delegatedSubnetResourceId,dnsZone:network.privateDnsZoneArmResourceId}\""
@@ -41,7 +41,7 @@ run SEC-3 "az keyvault show -n kv-ridgeline-prod-cus --query \"{rbac:properties.
 run SEC-3 "az keyvault secret list --vault-name kv-ridgeline-prod-cus --query \"[].{name:name,enabled:attributes.enabled,updated:attributes.updated}\" -o table"
 run SEC-3 "az containerapp show -g $RG -n $APP --query \"{identity:identity.type,secrets:properties.configuration.secrets,registries:properties.configuration.registries}\""
 run SEC-3 "az postgres flexible-server show -g $RG -n psql-ridgeline-prod-cus-01 --query authConfig"
-run SEC-3 "az postgres flexible-server ad-admin list -g $RG -s psql-ridgeline-prod-cus-01 --query \"[].{name:principalName,type:principalType}\" -o table"
+run SEC-3 "az postgres flexible-server microsoft-entra-admin list -g $RG -s psql-ridgeline-prod-cus-01 --query \"[].{name:principalName,type:principalType}\" -o table"
 run SEC-3 "az functionapp config appsettings list -g $RG -n $FUNC --query \"[].name\" -o tsv"
 run SEC-3 "az acr show -n $ACR --query adminUserEnabled"
 run SEC-5 "az role assignment list --all --query \"[?contains(scope,'$SUB')].{principal:principalName,type:principalType,role:roleDefinitionName,scope:scope}\" -o table"

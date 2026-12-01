@@ -1,0 +1,14 @@
+$ az containerapp revision list -g rg-ridgeline-prod-cus-01 -n ca-ridgeline-web-prod-cus --all --query "[].{name:name,active:properties.active,traffic:properties.trafficWeight,created:properties.createdTime,state:properties.runningState}" -o table
+# collected 2026-12-01T01:45:21Z
+Name                                  Active    Traffic    Created                    State
+------------------------------------  --------  ---------  -------------------------  -------
+ca-ridgeline-web-prod-cus--v1-0-0-5   False     0          2026-11-30T22:17:41+00:00  Stopped
+ca-ridgeline-web-prod-cus--v1-0-0-5r  False     0          2026-12-01T01:21:50+00:00  Stopped
+ca-ridgeline-web-prod-cus--v1-1-0-9   True      100        2026-12-01T01:35:47+00:00  Running
+
+$ az containerapp ingress traffic show -g rg-ridgeline-prod-cus-01 -n ca-ridgeline-web-prod-cus -o table
+# collected 2026-12-01T01:45:22Z
+Label       RevisionName                         Weight
+----------  -----------------------------------  --------
+production  ca-ridgeline-web-prod-cus--v1-1-0-9  100
+

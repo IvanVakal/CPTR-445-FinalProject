@@ -1,0 +1,44 @@
+$ az role assignment list --all --query "[?contains(scope,'28ab2d83-400c-4ac0-ab61-0b76a19be644')].{principal:principalName,type:principalType,role:roleDefinitionName,scope:scope}" -o table
+# collected 2026-12-01T01:46:25Z
+Principal                             Role                                        Scope
+------------------------------------  ------------------------------------------  -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ivanav@southern.edu                   Owner                                       /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+ivanav@southern.edu                   Owner                                       /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+7e93fae3-855e-4223-9b38-d38413dda23b  Website Contributor                         /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/chatrooms-rg/providers/Microsoft.Web/sites/chatrooms-app-Ivan
+0c7668b5-3260-4ad0-9f53-34ed54fa19b2  Defender Agentless VM Scan                  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+c199af8e-dd8c-43d0-a8df-7d702d419925  Defender CSPM Storage Scanner Operator      /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+c199af8e-dd8c-43d0-a8df-7d702d419925  Defender For Container Registries Operator  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+c199af8e-dd8c-43d0-a8df-7d702d419925  Defender Kubernetes API Access              /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+c199af8e-dd8c-43d0-a8df-7d702d419925  Defender Serverless Scanner                 /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+0b5e251b-560b-438c-9d60-4130518d083f  Defender Sensitive Data Discovery           /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+9f62625d-060e-40f9-bb09-1db5db99a454  Storage Queue Data Contributor              /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelinefnprodcus01
+9f62625d-060e-40f9-bb09-1db5db99a454  Storage Table Data Contributor              /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelinefnprodcus01
+9f62625d-060e-40f9-bb09-1db5db99a454  Storage Blob Data Owner                     /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelinefnprodcus01
+88ec4aef-960b-4bcd-81b1-cd74c0aac462  AcrPull                                     /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01
+88ec4aef-960b-4bcd-81b1-cd74c0aac462  Key Vault Secrets User                      /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.KeyVault/vaults/kv-ridgeline-prod-cus
+88ec4aef-960b-4bcd-81b1-cd74c0aac462  Storage Blob Data Reader                    /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelineprodcus01
+9f62625d-060e-40f9-bb09-1db5db99a454  Storage Blob Data Contributor               /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-dr-wus3-01/providers/Microsoft.Storage/storageAccounts/stridgelinedrwus301
+8f04ce44-3ebc-4067-8896-9e2c4091f37c  Contributor                                 /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+8f04ce44-3ebc-4067-8896-9e2c4091f37c  Role Based Access Control Administrator     /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+grp-ridgeline-auditors                Security Reader                             /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+313fdae9-7e89-4a3d-a01a-7ba87eb71d5a  Tag Contributor                             /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+8ab52e34-2db2-42d2-9a1c-2116580c2a16  Tag Contributor                             /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+e3cd0c57-66f7-40ce-87d6-48cdd88e69a4  Tag Contributor                             /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+44461d41-ccda-4a42-82f6-5e165ddf79bc  Tag Contributor                             /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+grp-ridgeline-auditors                Log Analytics Reader                        /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+grp-ridgeline-auditors                Reader                                      /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+grp-ridgeline-operators               Ridgeline Operator                          /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+8f04ce44-3ebc-4067-8896-9e2c4091f37c  AcrPush                                     /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01
+8f04ce44-3ebc-4067-8896-9e2c4091f37c  Storage Blob Data Contributor               /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelineprodcus01
+
+$ az role definition list --custom-role-only true --query "[].{name:roleName,scopes:assignableScopes}" -o json
+# collected 2026-12-01T01:46:26Z
+[
+  {
+    "name": "Ridgeline Operator",
+    "scopes": [
+      "/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01"
+    ]
+  }
+]
+

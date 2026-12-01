@@ -1,0 +1,6 @@
+$ az postgres flexible-server microsoft-entra-admin list -g rg-ridgeline-prod-cus-01 -s psql-ridgeline-prod-cus-01 -o table
+# collected 2026-12-01T01:49:44Z
+Principal
+------------------------------
+ivanav@southern.edu
+func-ridgeline-api-prod-cus-01

@@ -1,0 +1,34 @@
+$ az resource list -g rg-ridgeline-prod-cus-01 --query "[].{name:name,Owner:tags.Owner,Env:tags.Environment,CostCenter:tags.CostCenter,Project:tags.Project}" -o table
+# collected 2026-12-01T01:45:20Z
+Name                                                                                 Owner      Env    CostCenter     Project
+-----------------------------------------------------------------------------------  ---------  -----  -------------  ------------------
+log-ridgeline-prod-cus-01                                                            ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+appi-ridgeline-prod-cus-01                                                           ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+stridgelineprodcus01                                                                 ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+kv-ridgeline-prod-cus                                                                ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+ridgeline-prod-cus.private.postgres.database.azure.com                               ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+nsg-web-prod-cus                                                                     ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+nsg-app-prod-cus                                                                     ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+nsg-data-prod-cus                                                                    ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+vnet-ridgeline-prod-cus-01                                                           ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+ridgeline-prod-cus.private.postgres.database.azure.com/link-vnet-ridgeline-prod-cus  ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+crridgelineprodcus01                                                                 ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+stridgelinefnprodcus01                                                               ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+asp-ridgeline-api-prod-cus-01                                                        ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+func-ridgeline-api-prod-cus-01                                                       ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+psql-ridgeline-prod-cus-01                                                           ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+id-ridgeline-web-prod-cus-01                                                         ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+cae-ridgeline-prod-cus-01                                                            ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+Application Insights Smart Detection
+Failure Anomalies - appi-ridgeline-prod-cus-01
+id-ridgeline-github-cus-01                                                           ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+ca-ridgeline-web-prod-cus                                                            ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+avail-ridgeline-web-prod-cus                                                         ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+ag-ridgeline-prod-cus-01                                                             ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+alert-waf-blocks-prod-cus                                                            ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+alert-db-cpu-prod-cus                                                                ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+alert-web-5xx-prod-cus                                                               ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+alert-web-restarts-prod-cus                                                          ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+alert-availability-prod-cus                                                          ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+alert-api-errors-prod-cus                                                            ivanvakal  prod   CC-300-Shared  ridgeline-capstone
+

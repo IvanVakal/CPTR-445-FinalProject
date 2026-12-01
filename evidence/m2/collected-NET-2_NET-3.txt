@@ -1,0 +1,17 @@
+$ for n in web app data; do az network nsg rule list -g rg-ridgeline-prod-cus-01 --nsg-name nsg-$n-prod-cus --query "sort_by([], &priority)[].{nsg:'nsg-'+'$n',prio:priority,name:name,dir:direction,access:access,src:sourceAddressPrefix,dst:destinationAddressPrefix,ports:join(',',destinationPortRanges || [destinationPortRange])}" -o table; done
+# collected 2026-12-01T01:45:27Z
+ERROR: argument --query: invalid jmespath_type value: "sort_by([], &priority)[].{nsg:'nsg-'+'web',prio:priority,name:name,dir:direction,access:access,src:sourceAddressPrefix,dst:destinationAddressPrefix,ports:join(',',destinationPortRanges || [destinationPortRange])}"
+To learn more about --query, please visit: 'https://learn.microsoft.com/cli/azure/query-azure-cli'
+ERROR: argument --query: invalid jmespath_type value: "sort_by([], &priority)[].{nsg:'nsg-'+'app',prio:priority,name:name,dir:direction,access:access,src:sourceAddressPrefix,dst:destinationAddressPrefix,ports:join(',',destinationPortRanges || [destinationPortRange])}"
+To learn more about --query, please visit: 'https://learn.microsoft.com/cli/azure/query-azure-cli'
+ERROR: argument --query: invalid jmespath_type value: "sort_by([], &priority)[].{nsg:'nsg-'+'data',prio:priority,name:name,dir:direction,access:access,src:sourceAddressPrefix,dst:destinationAddressPrefix,ports:join(',',destinationPortRanges || [destinationPortRange])}"
+To learn more about --query, please visit: 'https://learn.microsoft.com/cli/azure/query-azure-cli'
+
+$ az network vnet subnet list -g rg-ridgeline-prod-cus-01 --vnet-name vnet-ridgeline-prod-cus-01 --query "[].{subnet:name,prefix:addressPrefix,nsg:networkSecurityGroup.id}" -o table
+# collected 2026-12-01T01:45:32Z
+Subnet              Prefix         Nsg
+------------------  -------------  ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+snet-web-prod-cus   10.10.10.0/24  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Network/networkSecurityGroups/nsg-web-prod-cus
+snet-app-prod-cus   10.10.11.0/24  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Network/networkSecurityGroups/nsg-app-prod-cus
+snet-data-prod-cus  10.10.12.0/24  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Network/networkSecurityGroups/nsg-data-prod-cus
+

@@ -1,0 +1,88 @@
+$ az keyvault show -n kv-ridgeline-prod-cus --query "{rbac:properties.enableRbacAuthorization,softDelete:properties.enableSoftDelete,purgeProtection:properties.enablePurgeProtection}"
+# collected 2026-12-01T01:46:07Z
+{
+  "purgeProtection": true,
+  "rbac": true,
+  "softDelete": true
+}
+
+$ az keyvault secret list --vault-name kv-ridgeline-prod-cus --query "[].{name:name,enabled:attributes.enabled,updated:attributes.updated}" -o table
+# collected 2026-12-01T01:46:09Z
+ERROR: (Forbidden) Caller is not authorized to perform action on resource.
+If role assignments, deny assignments or role definitions were changed recently, please observe propagation time.
+Caller: appid=04b07795-8ddb-461a-bbee-02f9e1bf7b46;oid=4e9e67fb-6b63-435b-9457-123ca1b80a56;iss=https://sts.windows.net/8143a300-2c64-4dd4-bb14-bcd3f04c1963/
+Action: 'Microsoft.KeyVault/vaults/secrets/readMetadata/action'
+Resource: '/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/microsoft.keyvault/vaults/kv-ridgeline-prod-cus'
+Assignment: (not found)
+DenyAssignmentId: null
+DecisionReason: null 
+Vault: kv-ridgeline-prod-cus;location=centralus
+
+Code: Forbidden
+Message: Caller is not authorized to perform action on resource.
+If role assignments, deny assignments or role definitions were changed recently, please observe propagation time.
+Caller: appid=04b07795-8ddb-461a-bbee-02f9e1bf7b46;oid=4e9e67fb-6b63-435b-9457-123ca1b80a56;iss=https://sts.windows.net/8143a300-2c64-4dd4-bb14-bcd3f04c1963/
+Action: 'Microsoft.KeyVault/vaults/secrets/readMetadata/action'
+Resource: '/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/microsoft.keyvault/vaults/kv-ridgeline-prod-cus'
+Assignment: (not found)
+DenyAssignmentId: null
+DecisionReason: null 
+Vault: kv-ridgeline-prod-cus;location=centralus
+
+Inner error: {
+    "code": "ForbiddenByRbac"
+}
+
+$ az containerapp show -g rg-ridgeline-prod-cus-01 -n ca-ridgeline-web-prod-cus --query "{identity:identity.type,secrets:properties.configuration.secrets,registries:properties.configuration.registries}"
+# collected 2026-12-01T01:46:11Z
+{
+  "identity": "UserAssigned",
+  "registries": [
+    {
+      "identity": "/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ridgeline-web-prod-cus-01",
+      "passwordSecretRef": "",
+      "server": "crridgelineprodcus01.azurecr.io",
+      "username": ""
+    }
+  ],
+  "secrets": [
+    {
+      "identity": "/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ridgeline-web-prod-cus-01",
+      "keyVaultUrl": "https://kv-ridgeline-prod-cus.vault.azure.net/secrets/session-secret",
+      "name": "session-secret"
+    }
+  ]
+}
+
+$ az postgres flexible-server show -g rg-ridgeline-prod-cus-01 -n psql-ridgeline-prod-cus-01 --query authConfig
+# collected 2026-12-01T01:46:12Z
+{
+  "activeDirectoryAuth": "Enabled",
+  "passwordAuth": "Disabled",
+  "tenantId": "8143a300-2c64-4dd4-bb14-bcd3f04c1963"
+}
+
+$ az postgres flexible-server ad-admin list -g rg-ridgeline-prod-cus-01 -s psql-ridgeline-prod-cus-01 --query "[].{name:principalName,type:principalType}" -o table
+# collected 2026-12-01T01:46:13Z
+ERROR: 'ad-admin' is misspelled or not recognized by the system.
+
+https://aka.ms/cli_ref
+Read more about the command in reference docs
+
+$ az functionapp config appsettings list -g rg-ridgeline-prod-cus-01 -n func-ridgeline-api-prod-cus-01 --query "[].name" -o tsv
+# collected 2026-12-01T01:46:21Z
+AzureWebJobsStorage__accountName
+APPLICATIONINSIGHTS_CONNECTION_STRING
+PGHOST
+PGPORT
+PGDATABASE
+PGUSER
+APP_VERSION
+DR_STORAGE_ACCOUNT
+EXPORT_ENABLED
+RESTORE_ON_EMPTY
+
+$ az acr show -n crridgelineprodcus01 --query adminUserEnabled
+# collected 2026-12-01T01:46:23Z
+false
+
