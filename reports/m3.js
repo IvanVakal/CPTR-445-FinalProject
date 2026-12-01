@@ -1,6 +1,6 @@
 const fs = require('fs');
 const L = require('./lib');
-const { p, h1, h2, h3, bullet, num, table, code, evidence, note, build } = L;
+const { p, h1, h2, h3, bullet, num, table, code, evidence, note, image, build } = L;
 
 const REPO = require('path').resolve(__dirname, '..');
 const R = (f) => fs.readFileSync(`${REPO}/${f}`, 'utf8');
@@ -116,7 +116,18 @@ add(h2('OPS-5: Dashboard'),
   bullet('**Health:** availability % from the 3-location synthetic test; alerts fired in the last 7 days (Resource Graph).'),
   bullet('**Performance against the baseline:** storefront p95 response time per 15 min, with the 48-hour baseline p95 calculated by the query and drawn as a second line; requests and 5xx per 15 min; replicas, CPU and memory; database CPU, memory and connections; WAF blocks and API errors.'),
   bullet('**Cost:** month-to-date cost by CostCenter tag from the Cost Management API, next to the $50 budget.'),
-  note('Evidence to attach: a screenshot of the workbook (portal → rg-ridgeline-prod-cus-01 → Workbooks → Ridgeline operations dashboard).'),
+  p('The screenshots below were taken on 2026-12-01 at about 08:00 EST with the time range set to the last 24 hours. The workbook opens from the Log Analytics workspace: portal → `log-ridgeline-prod-cus-01` → Workbooks.'),
+  image(require('path').join(REPO, 'evidence/m3/OPS-5_dashboard-1.png'), 624, 357),
+  p('Figure 1. Availability, storefront p95 response time, requests and 5xx errors, and web replicas, CPU and memory.', { align: L.AlignmentType.CENTER }),
+  image(require('path').join(REPO, 'evidence/m3/OPS-5_dashboard-2.png'), 624, 362),
+  p('Figure 2. Database CPU, memory and connections; WAF blocks and API errors; alerts fired; month-to-date cost by CostCenter.', { align: L.AlignmentType.CENTER }),
+  p('**How to read it.**'),
+  bullet('The availability tile shows the number of synthetic test runs in 24 hours (185). All 185 passed, so availability is 100 %, with an average of 211 ms.'),
+  bullet('The two spikes at about 20:45 and 22:15 EST (01:45 and 03:15 UTC) are load tests #1 and #2 (OPS-4). They are the two request spikes, the 5xx errors (test #1 only), the DB CPU peak of 92.6 % and the API-error bar. Test #2 after CR-007 has no 5xx errors.'),
+  bullet('The p95 line overnight is 4–5 s because almost no shoppers visited: each point is one or two home-page views whose API call most likely woke a Functions instance from zero (Flex Consumption scales to zero when idle). This is a real finding, and it is why the OPS-2 baseline separates page views from health checks.'),
+  bullet('The baseline line is not drawn yet because the query computes it from data 1–3 days old, and the site went live on 2026-11-30 at 22:21 UTC. It appears once there is more than a day of history.'),
+  bullet('The numbers under each chart legend are the workbook\'s totals for the whole period (for example, replicas 113 is a sum of 15-minute samples), not current values.'),
+  evidence('OPS-5', '`infra/modules/dashboard.bicep`; screenshots `evidence/m3/OPS-5_dashboard-1.png` and `OPS-5_dashboard-2.png`.'),
 );
 
 add(h2('OPS-6: Budget and Showback'),
