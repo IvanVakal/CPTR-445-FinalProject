@@ -16,7 +16,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 const maskEmail = (e) => String(e).replace(/^(.).*(@.*)$/, '$1***$2');
 
-function createApp({ apiBaseUrl, sessionSecret, staticReader, fetchImpl = fetch } = {}) {
+const CHECKOUT_JS = require('fs').readFileSync(require('path').join(__dirname, 'checkout-client.js'));
+
+function createApp({ apiBaseUrl, sessionSecret, staticReader, addressSuggest, fetchImpl = fetch } = {}) {
   if (!sessionSecret) throw new Error('SESSION_SECRET is required');
   const app = express();
   app.disable('x-powered-by');
@@ -140,6 +142,29 @@ function createApp({ apiBaseUrl, sessionSecret, staticReader, fetchImpl = fetch 
     writeCart(res, []);
     res.send(render({ headers: {} }, 'Thank you', views.notice('Thank you!', `<p>Order <strong>#${order.orderId}</strong> for ${money(order.totalCents)} has been placed.</p><p><a class="btn" href="/">Continue shopping</a></p>`)));
   }));
+
+  // Address autocomplete (CR-011). The query is an address, so it is never logged (only req.path is) (SEC-1).
+  // A per-client limit keeps Azure Maps transactions, and cost, bounded.
+  const hits = new Map();
+  app.get('/address/suggest', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const q = String(req.query.q || '').trim();
+    if (q.length < 4 || q.length > 120) return res.json({ suggestions: [] });
+    const now = Date.now(), ip = req.ip || 'unknown';
+    const h = hits.get(ip) || { n: 0, reset: now + 60000 };
+    if (now > h.reset) { h.n = 0; h.reset = now + 60000; }
+    h.n += 1; hits.set(ip, h);
+    if (hits.size > 5000) hits.clear();
+    if (h.n > 40) return res.status(429).json({ suggestions: [] });
+    if (!addressSuggest) return res.json({ suggestions: [] });
+    try {
+      res.json({ suggestions: await addressSuggest(q) });
+    } catch (e) {
+      log('warn', 'address suggest failed', { error: e.message }); // degrade: the field still works as plain text
+      res.json({ suggestions: [] });
+    }
+  });
+  app.get('/assets/checkout.js', (req, res) => res.set({ 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }).send(CHECKOUT_JS));
 
   // Static/public content (ARC-4) streamed from Blob Storage with the managed identity.
   app.get('/static/:name([A-Za-z0-9._-]+)', wrap(async (req, res) => {

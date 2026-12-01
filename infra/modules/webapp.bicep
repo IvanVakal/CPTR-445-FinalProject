@@ -21,6 +21,8 @@ param apiBaseUrl string
 param customDomain string
 @description('Second phase of custom-domain setup: bind the managed certificate (NET-6).')
 param bindCertificate bool = false
+@description('Azure Maps accounts exist only in a few regions; the service itself is global.')
+param mapsLocation string = 'eastus'
 
 var appName = 'ca-ridgeline-web-${sfx}'
 
@@ -60,6 +62,28 @@ resource blobReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
     principalId: uami.properties.principalId
     principalType: 'ServicePrincipal'
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '2a2b9908-6ea1-4ae2-8e65-a410df84e7d1')
+  }
+}
+
+// Address autocomplete at checkout (CR-011). Entra-only: shared keys are disabled, the web identity
+// gets the read-only "Azure Maps Data Reader" role, and the browser never sees a key or token (SEC-3).
+resource maps 'Microsoft.Maps/accounts@2023-06-01' = {
+  name: 'map-ridgeline-${sfx}-01'
+  location: mapsLocation
+  tags: tags
+  sku: { name: 'G2' }
+  kind: 'Gen2'
+  properties: {
+    disableLocalAuth: true
+  }
+}
+resource mapsReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(maps.id, uami.id, 'maps-data-reader')
+  scope: maps
+  properties: {
+    principalId: uami.properties.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '423170ca-a8f6-4b0f-8487-9e4eb8f49bfa')
   }
 }
 
@@ -162,6 +186,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
             { name: 'API_BASE_URL', value: apiBaseUrl }
             { name: 'STATIC_ACCOUNT', value: staticStorageName }
             { name: 'AZURE_CLIENT_ID', value: uami.properties.clientId }
+            { name: 'MAPS_CLIENT_ID', value: maps.properties.uniqueId }
             { name: 'SESSION_SECRET', secretRef: 'session-secret' }
           ]
           probes: [
@@ -219,3 +244,4 @@ output fqdn string = deployApp ? app!.properties.configuration.ingress.fqdn : (a
 output latestRevision string = deployApp ? app!.properties.latestRevisionName : ''
 output envDefaultDomain string = cae.properties.defaultDomain
 output envStaticIp string = cae.properties.staticIp
+output mapsAccountName string = maps.name
