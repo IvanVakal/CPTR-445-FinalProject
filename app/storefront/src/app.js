@@ -65,7 +65,7 @@ function createApp({ apiBaseUrl, sessionSecret, staticReader, fetchImpl = fetch 
   // The catalog is Public data and changes rarely: cache it for 30 s so traffic spikes do not turn
   // into one database query per page view (load test 2026-12-01, CR-007). Orders always re-read prices in the API.
   let catalog = { at: 0, data: null };
-  async function products() {
+  async function getCatalog() {
     if (catalog.data && Date.now() - catalog.at < 30000) return catalog.data;
     const data = await api('/products');
     catalog = { at: Date.now(), data };
@@ -97,7 +97,7 @@ footer{text-align:center;color:#667;font-size:13px;padding:24px}
   }));
 
   app.get('/', wrap(async (req, res) => {
-    const { products: all } = await products();
+    const { products: all } = await getCatalog();
     const categories = [...new Set(all.map((p) => p.category))].sort();
     const cat = categories.includes(req.query.category) ? req.query.category : '';
     const products = cat ? all.filter((p) => p.category === cat) : all;
@@ -128,7 +128,7 @@ footer{text-align:center;color:#667;font-size:13px;padding:24px}
   app.get('/cart', wrap(async (req, res) => {
     const cart = readCart(req);
     if (!cart.length) return res.send(page('Cart', '<h1>Your cart</h1><p>Your cart is empty. <a href="/">Keep shopping</a></p>'));
-    const { products: list } = await products();
+    const { products: list } = await getCatalog();
     let total = 0;
     const rows = cart.map((l) => {
       const p = list.find((x) => x.id === l.productId);
