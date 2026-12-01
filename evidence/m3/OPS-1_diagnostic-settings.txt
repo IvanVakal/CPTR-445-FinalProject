@@ -1,0 +1,42 @@
+# OPS-1 diagnostic settings, collected 2026-12-01T02:11:42Z
+## Subscription activity log
+Name                               Workspace                                                                                                                                                                 Categories
+---------------------------------  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------  ------------------------------------------------------------------------------------------
+diag-activitylog-to-log-ridgeline  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourceGroups/rg-ridgeline-prod-cus-01/providers/Microsoft.OperationalInsights/workspaces/log-ridgeline-prod-cus-01  Administrative,Security,ServiceHealth,Alert,Recommendation,Policy,Autoscale,ResourceHealth
+
+## rg-ridgeline-prod-cus-01
+RESOURCE                                       TYPE                                       DIAGNOSTIC SETTING -> WORKSPACE
+log-ridgeline-prod-cus-01                      Microsoft.OperationalInsights/workspaces   (none: no diagnostic categories / not applicable)
+appi-ridgeline-prod-cus-01                     Microsoft.Insights/components              workspace-based -> log-ridgeline-prod-cus-01
+stridgelineprodcus01                           Microsoft.Storage/storageAccounts          diag-to-log -> log-ridgeline-prod-cus-01
+kv-ridgeline-prod-cus                          Microsoft.KeyVault/vaults                  diag-to-log -> log-ridgeline-prod-cus-01
+ridgeline-prod-cus.private.postgres.database.azure.com Microsoft.Network/privateDnsZones          (none: no diagnostic categories / not applicable)
+nsg-web-prod-cus                               Microsoft.Network/networkSecurityGroups    diag-to-log -> log-ridgeline-prod-cus-01
+nsg-app-prod-cus                               Microsoft.Network/networkSecurityGroups    diag-to-log -> log-ridgeline-prod-cus-01
+nsg-data-prod-cus                              Microsoft.Network/networkSecurityGroups    diag-to-log -> log-ridgeline-prod-cus-01
+vnet-ridgeline-prod-cus-01                     Microsoft.Network/virtualNetworks          diag-to-log -> log-ridgeline-prod-cus-01
+ridgeline-prod-cus.private.postgres.database.azure.com/link-vnet-ridgeline-prod-cus Microsoft.Network/privateDnsZones/virtualNetworkLinks (none: no diagnostic categories / not applicable)
+crridgelineprodcus01                           Microsoft.ContainerRegistry/registries     diag-to-log -> log-ridgeline-prod-cus-01
+stridgelinefnprodcus01                         Microsoft.Storage/storageAccounts          diag-to-log -> log-ridgeline-prod-cus-01
+asp-ridgeline-api-prod-cus-01                  Microsoft.Web/serverFarms                  (none: no diagnostic categories / not applicable)
+func-ridgeline-api-prod-cus-01                 Microsoft.Web/sites                        diag-to-log -> log-ridgeline-prod-cus-01
+psql-ridgeline-prod-cus-01                     Microsoft.DBforPostgreSQL/flexibleServers  diag-to-log -> log-ridgeline-prod-cus-01
+id-ridgeline-web-prod-cus-01                   Microsoft.ManagedIdentity/userAssignedIdentities (none: no diagnostic categories / not applicable)
+cae-ridgeline-prod-cus-01                      Microsoft.App/managedEnvironments          appLogsConfiguration -> log-analytics (console + system logs)
+Application Insights Smart Detection           microsoft.insights/actiongroups            (none: no diagnostic categories / not applicable)
+Failure Anomalies - appi-ridgeline-prod-cus-01 microsoft.alertsmanagement/smartDetectorAlertRules (none: no diagnostic categories / not applicable)
+id-ridgeline-github-cus-01                     Microsoft.ManagedIdentity/userAssignedIdentities (none: no diagnostic categories / not applicable)
+ca-ridgeline-web-prod-cus                      Microsoft.App/containerApps                diag-to-log -> log-ridgeline-prod-cus-01
+avail-ridgeline-web-prod-cus                   Microsoft.Insights/webtests                (none: no diagnostic categories / not applicable)
+ag-ridgeline-prod-cus-01                       Microsoft.Insights/actiongroups            (none: no diagnostic categories / not applicable)
+alert-waf-blocks-prod-cus                      Microsoft.Insights/scheduledqueryrules     (none: no diagnostic categories / not applicable)
+alert-db-cpu-prod-cus                          Microsoft.Insights/metricalerts            (none: no diagnostic categories / not applicable)
+alert-web-5xx-prod-cus                         Microsoft.Insights/metricalerts            (none: no diagnostic categories / not applicable)
+alert-web-restarts-prod-cus                    Microsoft.Insights/metricalerts            (none: no diagnostic categories / not applicable)
+alert-availability-prod-cus                    Microsoft.Insights/metricalerts            (none: no diagnostic categories / not applicable)
+alert-api-errors-prod-cus                      Microsoft.Insights/scheduledqueryrules     (none: no diagnostic categories / not applicable)
+psql-ridgeline-prod-cus-01-pitr                Microsoft.DBforPostgreSQL/flexibleServers  (none: no diagnostic categories / not applicable)
+
+## rg-ridgeline-dr-wus3-01
+RESOURCE                                       TYPE                                       DIAGNOSTIC SETTING -> WORKSPACE
+stridgelinedrwus301                            Microsoft.Storage/storageAccounts          diag-to-log -> log-ridgeline-prod-cus-01

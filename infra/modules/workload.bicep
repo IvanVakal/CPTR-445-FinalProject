@@ -173,6 +173,17 @@ module alerts 'alerts.bicep' = if ((deployWebApp && !empty(storefrontImage)) || 
   }
 }
 
+module dashboard 'dashboard.bicep' = {
+  name: 'dashboard'
+  params: {
+    location: location
+    sfx: sfx
+    tags: sharedTags
+    workspaceId: monitoring.outputs.workspaceId
+    webAppName: web.outputs.appName
+  }
+}
+
 output workspaceId string = monitoring.outputs.workspaceId
 output functionPrincipalId string = functions.outputs.principalId
 output functionAppName string = functions.outputs.name

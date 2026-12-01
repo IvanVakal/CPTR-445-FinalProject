@@ -1,0 +1,5 @@
+[2026-12-01T03:15:04Z] load: 250 connections for 180s against https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/
+2026-12-01T03:15:04Z,2
+Running 180s test @ https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io/
+250 connections
+

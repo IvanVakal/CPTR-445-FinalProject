@@ -1,0 +1,6 @@
+# BCD-5 regional failover drill: Central US -> West US 3 (cold site)
+Last hourly export before the drill: hourly/2026-12-01T030000Z.json.gz (db-export ok 03:00:02Z, 6 orders)
+[2026-12-01T03:14:42Z] marker order placed AFTER the last export (expected to be lost in DR): Order #7
+[2026-12-01T03:14:46Z] T0: simulated loss of Central US declared (decision point D3); starting dr-failover workflow
+https://github.com/IvanVakal/CPTR-445-FinalProject/actions/runs/46567087931
+run 46567087931 created 2026-12-01T03:14:48Z
