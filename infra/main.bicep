@@ -42,6 +42,14 @@ param storefrontImage string = ''
 @description('WAF (nginx + ModSecurity CRS) sidecar image.')
 param wafImage string = ''
 
+@description('Web tier hosting: containerapps (production) or appservice (recovery site: the subscription allows only one Container Apps environment).')
+@allowed(['containerapps', 'appservice'])
+param webHosting string = 'containerapps'
+
+@description('PostgreSQL SKU and tier for this region (B1ms is not accepted in West US 3 for this subscription).')
+param dbSkuName string = 'Standard_B1ms'
+param dbSkuTier string = 'Burstable'
+
 @description('Deploy (create or update) the web Container App in this run. Infra-only runs leave an existing app untouched; release runs deploy it.')
 param deployWebApp bool = true
 
@@ -125,6 +133,9 @@ module workload 'modules/workload.bicep' = {
     wafImage: wafImage
     revisionSuffix: revisionSuffix
     deployWebApp: deployWebApp
+    webHosting: webHosting
+    dbSkuName: dbSkuName
+    dbSkuTier: dbSkuTier
     webAppExists: webAppExists
     liveRevision: liveRevision
     dbAdminObjectId: dbAdminObjectId

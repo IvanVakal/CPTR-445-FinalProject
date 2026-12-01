@@ -46,7 +46,7 @@ LOGIN=$(az acr show -n "$ACR" --query loginServer -o tsv)
 export STOREFRONT_IMAGE="$LOGIN/ridgeline-storefront:$TAG"
 export WAF_IMAGE="$LOGIN/ridgeline-waf:$TAG"
 export DEPLOY_WEB_APP=true
-[ -n "$(live_query id)" ] && export WEB_APP_EXISTS=true || export WEB_APP_EXISTS=false
+if [ "$ENVN" != dr ] && [ -n "$(live_query id)" ]; then export WEB_APP_EXISTS=true; else export WEB_APP_EXISTS=false; fi
 SUFFIX="v$(echo "$TAG" | tr 'A-Z.+_' 'a-z---' | cut -c1-30)"
 export REVISION_SUFFIX=$SUFFIX
 NEW="$APP--$SUFFIX"
@@ -58,6 +58,20 @@ az functionapp deployment source config-zip -g "$RG" -n "$FUNC" --src api.zip --
 say "2/5 uploading static content to $ST"
 az storage blob upload-batch --account-name "$ST" -d static -s app/storefront/static-content \
   --auth-mode login --overwrite --only-show-errors -o none
+
+if [ "$ENVN" = dr ]; then
+  # Recovery site: web tier on App Service (one Container Apps environment per subscription). Cold site, so no
+  # blue-green: deploy, then the same smoke tests. The API restores the newest export on its first request.
+  say "3/5 deploying recovery web tier on App Service (app-ridgeline-web-$SFX-01)"
+  bicep_deploy "release-$ENVN-$SUFFIX" > /tmp/release-outputs.json
+  HOST=$(az webapp show -g "$RG" -n "app-ridgeline-web-$SFX-01" --query defaultHostName -o tsv)
+  say "4/5 waiting for https://$HOST to answer"
+  for i in $(seq 1 60); do [ "$(curl -s -o /dev/null -w '%{http_code}' -m 20 "https://$HOST/health")" = 200 ] && break; sleep 10; done
+  say "5/5 smoke testing the recovery site"
+  scripts/smoke-test.sh "https://$HOST" "$APP_VERSION"
+  say "recovery site live at https://$HOST"
+  exit 0
+fi
 
 export LIVE_REVISION=$(live_revision)
 say "3/5 creating revision $NEW (live: ${LIVE_REVISION:-none -> first release})"

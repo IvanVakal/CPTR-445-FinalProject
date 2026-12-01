@@ -9,6 +9,9 @@ param storefrontImage string
 param wafImage string
 param revisionSuffix string
 param deployWebApp bool
+param webHosting string
+param dbSkuName string
+param dbSkuTier string
 param webAppExists bool
 param liveRevision string
 param dbAdminObjectId string
@@ -46,6 +49,7 @@ module network 'network.bicep' = {
     location: location
     sfx: sfx
     vnetPrefix: vnetPrefix
+    webDelegation: webHosting == 'appservice' ? 'Microsoft.Web/serverFarms' : 'Microsoft.App/environments'
     tags: sharedTags
     workspaceId: monitoring.outputs.workspaceId
   }
@@ -113,6 +117,8 @@ module database 'database.bicep' = {
     dataSubnetId: network.outputs.dataSubnetId
     privateDnsZoneId: network.outputs.postgresDnsZoneId
     workspaceId: monitoring.outputs.workspaceId
+    skuName: dbSkuName
+    skuTier: dbSkuTier
     humanAdminObjectId: dbAdminObjectId
     humanAdminUpn: dbAdminUpn
     appPrincipalId: functions.outputs.principalId
@@ -134,7 +140,26 @@ resource drExportRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = if 
   }
 }
 
-module web 'webapp.bicep' = {
+module webAs 'webapp-appservice.bicep' = if (webHosting == 'appservice') {
+  name: 'webapp-appservice'
+  params: {
+    location: location
+    sfx: sfx
+    tags: webTags
+    webSubnetId: network.outputs.webSubnetId
+    workspaceId: monitoring.outputs.workspaceId
+    acrName: acr.outputs.name
+    keyVaultName: keyvault.outputs.name
+    staticStorageName: staticStorage.outputs.name
+    deployApp: !empty(storefrontImage)
+    storefrontImage: storefrontImage
+    wafImage: wafImage
+    appVersion: appVersion
+    apiBaseUrl: 'https://${functions.outputs.hostName}/api'
+  }
+}
+
+module web 'webapp.bicep' = if (webHosting == 'containerapps') {
   name: 'webapp'
   params: {
     location: location
@@ -158,7 +183,7 @@ module web 'webapp.bicep' = {
   }
 }
 
-module alerts 'alerts.bicep' = if ((deployWebApp && !empty(storefrontImage)) || webAppExists) {
+module alerts 'alerts.bicep' = if (webHosting == 'containerapps' && ((deployWebApp && !empty(storefrontImage)) || webAppExists)) {
   name: 'alerts'
   params: {
     location: location
@@ -167,8 +192,8 @@ module alerts 'alerts.bicep' = if ((deployWebApp && !empty(storefrontImage)) || 
     alertEmail: alertEmail
     workspaceId: monitoring.outputs.workspaceId
     appInsightsId: monitoring.outputs.appInsightsId
-    webAppId: web.outputs.appId
-    webUrl: empty(customDomain) ? 'https://${web.outputs.fqdn}' : 'https://${customDomain}'
+    webAppId: web!.outputs.appId
+    webUrl: empty(customDomain) ? 'https://${web!.outputs.fqdn}' : 'https://${customDomain}'
     postgresId: database.outputs.id
   }
 }
@@ -180,16 +205,16 @@ module dashboard 'dashboard.bicep' = {
     sfx: sfx
     tags: sharedTags
     workspaceId: monitoring.outputs.workspaceId
-    webAppName: web.outputs.appName
+    webAppName: webHosting == 'appservice' ? webAs!.outputs.appName : web!.outputs.appName
   }
 }
 
 output workspaceId string = monitoring.outputs.workspaceId
 output functionPrincipalId string = functions.outputs.principalId
 output functionAppName string = functions.outputs.name
-output webFqdn string = web.outputs.fqdn
-output webAppName string = web.outputs.appName
-output latestRevision string = web.outputs.latestRevision
-output envDefaultDomain string = web.outputs.envDefaultDomain
+output webFqdn string = webHosting == 'appservice' ? webAs!.outputs.fqdn : web!.outputs.fqdn
+output webAppName string = webHosting == 'appservice' ? webAs!.outputs.appName : web!.outputs.appName
+output latestRevision string = webHosting == 'appservice' ? '' : web!.outputs.latestRevision
+output envDefaultDomain string = webHosting == 'appservice' ? '' : web!.outputs.envDefaultDomain
 output acrLoginServer string = acr.outputs.loginServer
 output staticStorageName string = staticStorage.outputs.name

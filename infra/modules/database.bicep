@@ -7,6 +7,8 @@ param tags object
 param dataSubnetId string
 param privateDnsZoneId string
 param workspaceId string
+param skuName string = 'Standard_B1ms'
+param skuTier string = 'Burstable'
 param humanAdminObjectId string
 param humanAdminUpn string
 param appPrincipalId string
@@ -16,7 +18,7 @@ resource pg 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
   name: name
   location: location
   tags: tags
-  sku: { name: 'Standard_B1ms', tier: 'Burstable' }
+  sku: { name: skuName, tier: skuTier }
   properties: {
     version: '16'
     storage: { storageSizeGB: 32, autoGrow: 'Disabled' }

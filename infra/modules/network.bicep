@@ -3,6 +3,8 @@
 param location string
 param sfx string
 param vnetPrefix string
+@description('Delegation of the web subnet: Microsoft.App/environments (Container Apps) or Microsoft.Web/serverFarms (App Service VNet integration).')
+param webDelegation string = 'Microsoft.App/environments'
 param tags object
 param workspaceId string
 
@@ -115,7 +117,7 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = {
         properties: {
           addressPrefix: webCidr
           networkSecurityGroup: { id: nsgs[0].id }
-          delegations: [{ name: 'aca', properties: { serviceName: 'Microsoft.App/environments' } }]
+          delegations: [{ name: 'web', properties: { serviceName: webDelegation } }]
           serviceEndpoints: [{ service: 'Microsoft.Web' }]
         }
       }
