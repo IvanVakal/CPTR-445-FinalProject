@@ -2,6 +2,7 @@
 // Ridgeline Outfitters storefront. Server-rendered pages; all data comes from the API tier.
 const express = require('express');
 const crypto = require('crypto');
+const views = require('./views');
 
 const VERSION = process.env.APP_VERSION || 'dev';
 const REVISION = process.env.CONTAINER_APP_REVISION || 'local';
@@ -72,20 +73,18 @@ function createApp({ apiBaseUrl, sessionSecret, staticReader, fetchImpl = fetch 
     return data;
   }
 
-  const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Ridgeline Outfitters</title>
-<style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f6f4ef;color:#1f2a24}
-header{background:#24452f;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-header a{color:#fff;text-decoration:none;font-weight:600} main{max-width:1000px;margin:24px auto;padding:0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px #0002}.card img{width:100%;height:160px;object-fit:contain}
-.price{font-weight:700;color:#24452f} button,.btn{background:#c4672b;color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-size:15px;text-decoration:none}
-table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
-input,textarea{width:100%;padding:8px;margin:4px 0 12px;box-sizing:border-box}   .banner{background:#e8d9b5;padding:8px 12px;border-radius:6px;font-weight:600}
-footer{text-align:center;color:#667;font-size:13px;padding:24px}
-</style></head><body><header><a href="/">&#9650; Ridgeline Outfitters</a><a href="/cart">Cart</a></header>
-<main>${body}</main><footer>Ridgeline Outfitters &middot; version ${esc(VERSION)} &middot; revision ${esc(REVISION)}</footer></body></html>`;
+  // Render a page inside the shared layout; the header shows the cart count and, when the catalog is
+  // already cached, the cart total (never an extra API call just for the header).
+  function render(req, title, body, opts = {}) {
+    const cart = readCart(req);
+    const count = cart.reduce((n, l) => n + l.qty, 0);
+    let total = null;
+    if (catalog.data) {
+      total = cart.reduce((t, l) => { const p = catalog.data.products.find((x) => x.id === l.productId); return t + (p ? p.price_cents * l.qty : 0); }, 0);
+    }
+    const categories = catalog.data ? [...new Set(catalog.data.products.map((p) => p.category))].sort() : [];
+    return views.layout({ title, body, cartCount: count, cartTotal: total, version: VERSION, revision: REVISION, categories, ...opts });
+  }
 
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -100,24 +99,22 @@ footer{text-align:center;color:#667;font-size:13px;padding:24px}
     const { products: all } = await getCatalog();
     const categories = [...new Set(all.map((p) => p.category))].sort();
     const cat = categories.includes(req.query.category) ? req.query.category : '';
-    const products = cat ? all.filter((p) => p.category === cat) : all;
-    const filters = ['<a href="/">All</a>', ...categories.map((c) => `<a href="/?category=${encodeURIComponent(c)}">${esc(c)}</a>`)].join(' &middot; ');
-    const cards = products.map((p) => `<div class="card"><a href="/product/${p.id}"><img src="/static/${esc(p.image)}" alt="${esc(p.name)}"></a>
-<h3>${esc(p.name)}</h3><div class="price">${money(p.price_cents)}</div>
-<form method="post" action="/cart/add"><input type="hidden" name="productId" value="${p.id}"><button>Add to cart</button></form></div>`).join('');
-    res.send(page('Shop', `<div class="banner">Free shipping on orders over $75</div><h1>Gear for the trail${cat ? `: ${esc(cat)}` : ''}</h1><p>${filters}</p><div class="grid">${cards}</div>`));
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
+    let products = cat ? all.filter((p) => p.category === cat) : all;
+    if (q) products = products.filter((p) => `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(q.toLowerCase()));
+    res.send(render(req, 'Shop', views.home({ products, all, categories, cat, q }), { q, active: 'home' }));
   }));
 
   app.get('/product/:id(\\d+)', wrap(async (req, res) => {
     const { product: p } = await api(`/products/${req.params.id}`);
-    res.send(page(p.name, `<div class="card"><img src="/static/${esc(p.image)}" alt="${esc(p.name)}"><h1>${esc(p.name)}</h1>
-<p>${esc(p.description)}</p><p class="price">${money(p.price_cents)}</p><p>${p.stock > 0 ? `${p.stock} in stock` : 'Out of stock'}</p>
-<form method="post" action="/cart/add"><input type="hidden" name="productId" value="${p.id}"><button>Add to cart</button></form></div>`));
+    const { products: all } = await getCatalog().catch(() => ({ products: [] }));
+    const related = all.filter((x) => x.id !== p.id).slice(0, 4);
+    res.send(render(req, p.name, views.productPage(p, related)));
   }));
 
   app.post('/cart/add', (req, res) => {
     const id = parseInt(req.body.productId, 10);
-    if (!Number.isInteger(id) || id <= 0) return res.status(400).send(page('Error', '<p>Invalid product.</p>'));
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).send(render(req, 'Error', views.notice('Sorry', '<p>Invalid product.</p>')));
     const cart = readCart(req);
     const line = cart.find((l) => l.productId === id);
     if (line) line.qty = Math.min(line.qty + 1, 10); else cart.push({ productId: id, qty: 1 });
@@ -127,21 +124,11 @@ footer{text-align:center;color:#667;font-size:13px;padding:24px}
 
   app.get('/cart', wrap(async (req, res) => {
     const cart = readCart(req);
-    if (!cart.length) return res.send(page('Cart', '<h1>Your cart</h1><p>Your cart is empty. <a href="/">Keep shopping</a></p>'));
+    if (!cart.length) return res.send(render(req, 'Cart', views.cartPage([], 0)));
     const { products: list } = await getCatalog();
-    let total = 0;
-    const rows = cart.map((l) => {
-      const p = list.find((x) => x.id === l.productId);
-      if (!p) return '';
-      total += p.price_cents * l.qty;
-      return `<tr><td>${esc(p.name)}</td><td>${l.qty}</td><td>${money(p.price_cents * l.qty)}</td></tr>`;
-    }).join('');
-    res.send(page('Cart', `<h1>Your cart</h1><table><tr><th>Item</th><th>Qty</th><th>Subtotal</th></tr>${rows}
-<tr><th colspan="2">Total</th><th>${money(total)}</th></tr></table>
-<h2>Checkout</h2><p><small>Payment is taken on our payment provider's hosted page (test mode); card numbers never reach this site.</small></p>
-<form method="post" action="/checkout" class="card"><label>Full name<input name="name" required maxlength="100"></label>
-<label>Email<input name="email" type="email" required maxlength="200"></label>
-<label>Shipping address<textarea name="address" required maxlength="300"></textarea></label><button>Place order</button></form>`));
+    const lines = cart.map((l) => ({ p: list.find((x) => x.id === l.productId), qty: l.qty })).filter((l) => l.p);
+    const total = lines.reduce((t, l) => t + l.p.price_cents * l.qty, 0);
+    res.send(render(req, 'Cart', views.cartPage(lines, total)));
   }));
 
   app.post('/checkout', wrap(async (req, res) => {
@@ -151,7 +138,7 @@ footer{text-align:center;color:#667;font-size:13px;padding:24px}
     const order = await api('/orders', { method: 'POST', body: JSON.stringify({ customer: { name, email, address }, items: cart }) });
     log('info', 'order placed', { orderId: order.orderId, email: maskEmail(email), totalCents: order.totalCents });
     writeCart(res, []);
-    res.send(page('Thank you', `<h1>Thank you!</h1><p>Order <strong>#${order.orderId}</strong> for ${money(order.totalCents)} has been placed.</p><p><a href="/">Continue shopping</a></p>`));
+    res.send(render({ headers: {} }, 'Thank you', views.notice('Thank you!', `<p>Order <strong>#${order.orderId}</strong> for ${money(order.totalCents)} has been placed.</p><p><a class="btn" href="/">Continue shopping</a></p>`)));
   }));
 
   // Static/public content (ARC-4) streamed from Blob Storage with the managed identity.
@@ -162,14 +149,14 @@ footer{text-align:center;color:#667;font-size:13px;padding:24px}
     res.set({ 'Content-Type': file.contentType, 'Cache-Control': 'public, max-age=3600' }).send(file.body);
   }));
 
-  app.use((req, res) => res.status(404).send(page('Not found', '<h1>Page not found</h1><p><a href="/">Back to the shop</a></p>')));
+  app.use((req, res) => res.status(404).send(render(req, 'Not found', views.notice('Page not found', '<p><a class="btn" href="/">Back to the shop</a></p>'))));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     const status = err.status === 400 ? 400 : err.status === 404 ? 404 : 503;
     log('error', 'request failed', { path: req.path, status, error: err.message });
-    res.status(status).send(page('Sorry', status === 503
-      ? '<h1>We are having trouble right now</h1><p>Our catalog is temporarily unavailable. Please try again in a minute.</p>'
-      : `<h1>Sorry</h1><p>${esc(err.message)}</p>`));
+    res.status(status).send(render(req, 'Sorry', status === 503
+      ? views.notice('We are having trouble right now', '<p>Our catalog is temporarily unavailable. Please try again in a minute.</p>')
+      : views.notice('Sorry', `<p>${esc(err.message)}</p>`)));
   });
   return app;
 }

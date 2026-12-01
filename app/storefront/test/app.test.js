@@ -82,3 +82,18 @@ test('catalog is cached between page views (CR-007)', async () => {
   });
   assert.equal(calls, 1);
 });
+
+test('search filters products by name (v1.2.0)', () => withServer({}, async (base) => {
+  const html = await (await fetch(`${base}/?q=lamp`)).text();
+  assert.match(html, /Camp Lamp/);
+  assert.doesNotMatch(html, /Trail Pack<\/a>/);
+}));
+
+test('product page renders with price and add-to-cart', () => withServer({}, async (base) => {
+  const r = await fetch(`${base}/product/1`);
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /Trail Pack/);
+  assert.match(html, /\$89\.99/);
+  assert.match(html, /action="\/cart\/add"/);
+}));
