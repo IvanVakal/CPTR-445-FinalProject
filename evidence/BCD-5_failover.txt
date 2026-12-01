@@ -27,3 +27,14 @@ SKU probes in the DR resource group (temporary servers, deleted afterwards):
    Standard_B2s      westus3  -> SkuNotAvailable (68 s)
    Standard_B1ms     westus   -> SkuNotAvailable (66 s)
    Standard_D2ds_v5  westus3  -> Ready (370 s)   => Burstable is refused for this subscription in the DR regions; General Purpose works.
+
+# Attempt 3 (commit ccee9d6, DR DB Standard_D2ds_v5)
+Newest off-region export at T0: check below (hourly/...); order #7 (03:14:42Z) placed after the 03:00:02Z export.
+[2026-12-01T03:37:22Z] T0: loss of Central US declared; dr-failover started
+run 46569869621 created 2026-12-01T03:37:23Z
+[2026-12-01T03:37:46Z] prod EXPORT_ENABLED=false for the drill window (a lost region cannot export); re-enable after the drill
+[2026-12-01T03:37:51Z] attempt 3 (run 46569869621) step 1 infra: started
+[2026-12-01T03:48:31Z] attempt 3 step 1 infra SUCCEEDED (10 min 40 s, includes new PostgreSQL D2ds_v5 in westus3 and App Service plan)
+[2026-12-01T03:48:34Z] attempt 3 step 2 FAILED: AADSTS700024 "Client assertion is not within its valid time range" -
+   the GitHub OIDC assertion used at login had expired during the 10-minute infra step; az acr login could not get a token.
+   Fix: re-run azure/login before steps 2 and 3 of dr-failover.yml.
