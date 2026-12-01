@@ -22,6 +22,7 @@ param exportEnabled bool
 param restoreOnEmpty bool
 @secure()
 param sessionSecret string
+param seedSessionSecret bool
 
 var sfx = '${env}-${regionCode}'
 var webTags = union(baseTags, { CostCenter: 'CC-100-Web' })
@@ -58,6 +59,7 @@ module keyvault 'keyvault.bicep' = {
     tags: sharedTags
     workspaceId: monitoring.outputs.workspaceId
     sessionSecret: sessionSecret
+    seedSessionSecret: seedSessionSecret
   }
 }
 

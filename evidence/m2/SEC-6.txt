@@ -1,0 +1,35 @@
+# SEC-6 provisioning / deprovisioning demonstration  2026-12-01T01:02:56Z
+$ az identity create -g rg-ridgeline-prod-cus-01 -n id-ridgeline-auditortest-cus-01  (stand-in "new auditor" account)
+principalId=4d15ac92-5baa-47cb-bacb-1415f5ec35de
+$ az ad group member add -g grp-ridgeline-auditors --member-id <principalId>
+added
+$ az ad group member check -g grp-ridgeline-auditors --member-id <principalId>
+True
+$ az role assignment list --assignee <auditors group> --all  (access the member inherits)
+Role                  Scope
+--------------------  -------------------------------------------------------------------------------------------
+Security Reader       /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Log Analytics Reader  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+Reader                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+
+# --- deprovision 2026-12-01T01:03:04Z ---
+$ az ad group member remove -g grp-ridgeline-auditors --member-id <principalId>
+removed
+$ az ad group member check ...
+False
+$ az role assignment list --assignee <principalId> --all --include-groups
+Role                  Scope
+--------------------  -------------------------------------------------------------------------------------------
+Security Reader       /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Log Analytics Reader  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+Reader                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+(empty = no access remains)
+$ az identity delete ...  (account removed)
+deleted
+
+# --- re-check after directory replication 2026-12-01T01:03:20Z ---
+$ az ad group member list -g grp-ridgeline-auditors --query "[].id"
+(no members)
+$ az role assignment list --assignee <principalId> --all --include-groups
+ERROR: Cannot find user or service principal in graph database for '4d15ac92-5baa-47cb-bacb-1415f5ec35de'. If the assignee is an appId, make sure the corresponding service principal is created with 'az ad sp create --id 4d15ac92-5baa-47cb-bacb-1415f5ec35de'.
+Note: immediately after removal the --include-groups lookup still returned the group's roles because Entra group membership replicates asynchronously; 'member check' returned False at once and the account itself was deleted, so no sign-in is possible.

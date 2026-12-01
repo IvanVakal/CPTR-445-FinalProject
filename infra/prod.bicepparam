@@ -14,6 +14,7 @@ param storefrontImage = readEnvironmentVariable('STOREFRONT_IMAGE', '')
 param wafImage = readEnvironmentVariable('WAF_IMAGE', '')
 param deployWebApp = readEnvironmentVariable('DEPLOY_WEB_APP', 'true') == 'true'
 param webAppExists = readEnvironmentVariable('WEB_APP_EXISTS', 'false') == 'true'
+param seedSessionSecret = readEnvironmentVariable('SEED_SESSION_SECRET', 'true') == 'true'
 param revisionSuffix = readEnvironmentVariable('REVISION_SUFFIX', '')
 param liveRevision = readEnvironmentVariable('LIVE_REVISION', '')
 param dbAdminObjectId = readEnvironmentVariable('DB_ADMIN_OBJECT_ID')

@@ -12,6 +12,13 @@ live_query() { az containerapp show -g "$RG" -n "$APP" --query "$1" -o tsv 2>/de
 live_revision() {
   az containerapp ingress traffic show -g "$RG" -n "$APP" --query "[?weight==\`100\`].revisionName | [0]" -o tsv 2>/dev/null || true
 }
+# Seed the Key Vault session secret only if it does not exist yet (checked through the management plane).
+KV=kv-ridgeline-$SFX
+if az resource show --ids "/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$RG/providers/Microsoft.KeyVault/vaults/$KV/secrets/session-secret" -o none 2>/dev/null; then
+  export SEED_SESSION_SECRET=false
+else
+  export SEED_SESSION_SECRET=true
+fi
 bicep_deploy() {
   az deployment sub create -l "$LOC" -n "$1" -f infra/main.bicep -p "$PARAMS" --only-show-errors \
     --query properties.outputs -o json

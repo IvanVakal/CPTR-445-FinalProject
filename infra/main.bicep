@@ -78,7 +78,10 @@ param exportEnabled bool = true
 @description('Restore the latest DR export into an empty database on startup (DR site only).')
 param restoreOnEmpty bool = false
 
-@description('Session-signing secret written to Key Vault. Rotated on every infrastructure deployment.')
+@description('Write the session-signing secret to Key Vault. Only on first deployment (or a deliberate rotation): rotating it on every run would force a new web revision.')
+param seedSessionSecret bool = true
+
+@description('Session-signing secret value (generated).')
 @secure()
 param sessionSecret string = newGuid()
 
@@ -134,6 +137,7 @@ module workload 'modules/workload.bicep' = {
     exportEnabled: exportEnabled
     restoreOnEmpty: restoreOnEmpty
     sessionSecret: sessionSecret
+    seedSessionSecret: seedSessionSecret
   }
 }
 

@@ -6,6 +6,7 @@ param tags object
 param workspaceId string
 @secure()
 param sessionSecret string
+param seedSessionSecret bool = true
 
 resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
   name: name
@@ -23,7 +24,7 @@ resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
   }
 }
 
-resource secret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+resource secret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (seedSessionSecret) {
   parent: kv
   name: 'session-secret'
   properties: {
