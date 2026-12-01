@@ -30,7 +30,7 @@ if [ "$MODE" = infra ]; then
   if [ -n "$(live_query id)" ]; then export DEPLOY_WEB_APP=false WEB_APP_EXISTS=true; else export DEPLOY_WEB_APP=true WEB_APP_EXISTS=false; fi
   export STOREFRONT_IMAGE=$(live_query "properties.template.containers[?name=='storefront'].image | [0]")
   export WAF_IMAGE=$(live_query "properties.template.containers[?name=='nginx-waf'].image | [0]")
-  export APP_VERSION=$(live_query "properties.template.containers[?name=='storefront'].env[?name=='APP_VERSION'].value | [0]")
+  export APP_VERSION=$(live_query "properties.template.containers[?name=='storefront'] | [0].env[?name=='APP_VERSION'] | [0].value")
   export LIVE_REVISION=$(live_revision)
   export REVISION_SUFFIX=$(live_query "properties.template.revisionSuffix")
   APP_VERSION=${APP_VERSION:-0.0.0}
