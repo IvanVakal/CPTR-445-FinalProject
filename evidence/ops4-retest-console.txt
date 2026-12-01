@@ -76,3 +76,9 @@ Req/Bytes counts sampled once per second.
 2026-12-01T03:28:15Z,2
 2026-12-01T03:28:32Z,2
 2026-12-01T03:28:48Z,2
+2026-12-01T03:29:04Z,2
+2026-12-01T03:29:20Z,2
+2026-12-01T03:29:36Z,2
+2026-12-01T03:29:53Z,2
+[2026-12-01T03:30:09Z] replica log: evidence/ops4-replicas-20261201T0315Z.csv
+scripts/loadtest.sh: line 21: 19844 Terminated: 15          watch_replicas

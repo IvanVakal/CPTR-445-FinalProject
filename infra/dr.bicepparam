@@ -4,8 +4,8 @@ using 'main.bicep'
 
 param env = 'dr'
 param webHosting = 'appservice'
-param dbSkuName = readEnvironmentVariable('DR_DB_SKU', 'Standard_B2s')
-param dbSkuTier = readEnvironmentVariable('DR_DB_TIER', 'Burstable')
+param dbSkuName = readEnvironmentVariable('DR_DB_SKU', 'Standard_D2ds_v5')
+param dbSkuTier = readEnvironmentVariable('DR_DB_TIER', 'GeneralPurpose')
 param location = 'westus3'
 param regionCode = 'wus3'
 param vnetPrefix = '10.20'

@@ -16,3 +16,14 @@ run 46567087931 created 2026-12-01T03:14:48Z
    Function App func-ridgeline-api-dr-wus3-01 (+ plan), Log Analytics + App Insights.
 [2026-12-01T03:21:25Z] workflow ended: failure (T0 + 6 min 39 s). Recovery site NOT serving; RTO not achieved in this drill.
 Data at risk at T0: everything after the 03:00:02Z export (order #7, placed 03:14:42Z) -> 14 min 44 s of data.
+
+# Attempt 2 of the regional failover (after fixing the web tier and DB SKU, commit 4d45288)
+Newest off-region export: hourly/2026-12-01T030000Z.json.gz (03:00:02Z, 6 orders). Order #7 (03:14:42Z) is after it.
+[2026-12-01T03:29:06Z] T0: loss of Central US declared; dr-failover started
+run 46568850470 created 2026-12-01T03:29:07Z
+[2026-12-01T03:34:2xZ] attempt 2 (run 46568850470) FAILED after 5 min 16 s, only on PostgreSQL: SkuNotAvailable for Standard_B2s.
+   The App Service plan, re-delegated web subnet and all other resources deployed.
+SKU probes in the DR resource group (temporary servers, deleted afterwards):
+   Standard_B2s      westus3  -> SkuNotAvailable (68 s)
+   Standard_B1ms     westus   -> SkuNotAvailable (66 s)
+   Standard_D2ds_v5  westus3  -> Ready (370 s)   => Burstable is refused for this subscription in the DR regions; General Purpose works.

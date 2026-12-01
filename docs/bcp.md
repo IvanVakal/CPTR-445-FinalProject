@@ -66,7 +66,7 @@ If the IC cannot be reached within 15 min, the course instructor (acting operato
    Fix: host the DR web tier on App Service for Containers (B1) in West US 3, or use a separate DR subscription.
 2. **DR database SKU.** `Standard_B1ms` was rejected in West US 3 for this subscription although `list-skus` shows it.
    Fix: test-create the DR SKU in advance; parameterize the SKU per region (fallback B2s / D2s_v3).
-3. **Export freshness.** Before any planned drill or failback run a manual export; never restart the API at :00.
+3. **Export freshness.** Before a planned drill or failback, check the newest blob in `db-exports` directly (logs arrive minutes late); avoid restarting the API at :00.
    Add an alert when the newest export is older than 70 minutes.
 
 **Interim decision (D3) until finding 1 is fixed:** if Central US is lost, show a maintenance page, keep the hourly
