@@ -3,7 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { createApp } = require('../src/app');
 
-const products = [{ id: 1, name: 'Trail Pack', description: 'A pack', price_cents: 8999, image: 'pack.svg', stock: 5 }];
+const products = [
+  { id: 1, name: 'Trail Pack', description: 'A pack', category: 'packs', price_cents: 8999, image: 'pack.svg', stock: 5 },
+  { id: 2, name: 'Camp Lamp', description: 'A lamp', category: 'accessories', price_cents: 1999, image: 'lamp.svg', stock: 3 },
+];
 function fakeApi(url, opts = {}) {
   const ok = (b) => ({ ok: true, status: 200, json: async () => b });
   if (url.endsWith('/products')) return Promise.resolve(ok({ products }));
@@ -57,4 +60,16 @@ test('checkout places an order', () => withServer({}, async (base) => {
 test('API outage shows a friendly 503 page', () => withServer({ fetchImpl: () => Promise.reject(new Error('down')) }, async (base) => {
   const r = await fetch(`${base}/`);
   assert.equal(r.status, 503);
+}));
+
+test('category filter shows only that category (v1.1.0)', () => withServer({}, async (base) => {
+  const html = await (await fetch(`${base}/?category=packs`)).text();
+  assert.match(html, /Trail Pack/);
+  assert.doesNotMatch(html, /Camp Lamp/);
+  assert.match(html, /Free shipping/);
+}));
+
+test('unknown category falls back to all products', () => withServer({}, async (base) => {
+  const html = await (await fetch(`${base}/?category=<script>`)).text();
+  assert.match(html, /Camp Lamp/);
 }));

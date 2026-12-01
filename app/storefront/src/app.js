@@ -72,7 +72,8 @@ header a{color:#fff;text-decoration:none;font-weight:600} main{max-width:1000px;
 .card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px #0002}.card img{width:100%;height:160px;object-fit:contain}
 .price{font-weight:700;color:#24452f} button,.btn{background:#c4672b;color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-size:15px;text-decoration:none}
 table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
-input,textarea{width:100%;padding:8px;margin:4px 0 12px;box-sizing:border-box} footer{text-align:center;color:#667;font-size:13px;padding:24px}
+input,textarea{width:100%;padding:8px;margin:4px 0 12px;box-sizing:border-box}   .banner{background:#e8d9b5;padding:8px 12px;border-radius:6px;font-weight:600}
+footer{text-align:center;color:#667;font-size:13px;padding:24px}
 </style></head><body><header><a href="/">&#9650; Ridgeline Outfitters</a><a href="/cart">Cart</a></header>
 <main>${body}</main><footer>Ridgeline Outfitters &middot; version ${esc(VERSION)} &middot; revision ${esc(REVISION)}</footer></body></html>`;
 
@@ -86,11 +87,15 @@ input,textarea{width:100%;padding:8px;margin:4px 0 12px;box-sizing:border-box} f
   }));
 
   app.get('/', wrap(async (req, res) => {
-    const { products } = await api('/products');
+    const { products: all } = await api('/products');
+    const categories = [...new Set(all.map((p) => p.category))].sort();
+    const cat = categories.includes(req.query.category) ? req.query.category : '';
+    const products = cat ? all.filter((p) => p.category === cat) : all;
+    const filters = ['<a href="/">All</a>', ...categories.map((c) => `<a href="/?category=${encodeURIComponent(c)}">${esc(c)}</a>`)].join(' &middot; ');
     const cards = products.map((p) => `<div class="card"><a href="/product/${p.id}"><img src="/static/${esc(p.image)}" alt="${esc(p.name)}"></a>
 <h3>${esc(p.name)}</h3><div class="price">${money(p.price_cents)}</div>
 <form method="post" action="/cart/add"><input type="hidden" name="productId" value="${p.id}"><button>Add to cart</button></form></div>`).join('');
-    res.send(page('Shop', `<h1>Gear for the trail</h1><div class="grid">${cards}</div>`));
+    res.send(page('Shop', `<div class="banner">Free shipping on orders over $75</div><h1>Gear for the trail${cat ? `: ${esc(cat)}` : ''}</h1><p>${filters}</p><div class="grid">${cards}</div>`));
   }));
 
   app.get('/product/:id(\\d+)', wrap(async (req, res) => {
