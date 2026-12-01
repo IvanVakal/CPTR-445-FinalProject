@@ -1,0 +1,45 @@
+# Decommissioning plan (OPS-10)
+
+When: after the Milestone 4 demo and grading, under one change request (CR-DECOM). Owner: Ivan Vakal (only Owner).
+Goal: no customer data left behind, no access left behind, no cost left behind — and proof of each.
+
+## 1. Data retention (before anything is deleted)
+
+| Data | Class (SEC-1) | Decision | How |
+|---|---|---|---|
+| Customers, orders | Confidential | **Delete.** Test data only; nothing to keep. One final export is kept 30 days in case grading needs it, then deleted. | Wait for the next hourly export in `stridgelinedrwus301/db-exports`; set its blob to expire in 30 days. |
+| Product catalog, images | Public | Kept in Git (`app/storefront/static-content`, seed in `app/api/src/db.js`). | Nothing in Azure to keep. |
+| Logs, metrics, alerts | Internal | Delete with the workspace. Evidence already exported to `evidence/` in the repo. | Run the evidence scripts one last time. |
+| Code, IaC, docs, evidence | Internal | **Keep** in GitHub (archive the repo, read-only). | `gh repo archive IvanVakal/CPTR-445-FinalProject` |
+| Key Vault secret | Restricted | Destroyed with the vault (soft-delete, then purge after the 7-day retention). | Section 3, step 6. |
+
+## 2. Account and access removal
+
+1. Delete the pipeline's GitHub OIDC trust first, so nothing can redeploy:
+   `az identity federated-credential delete -g rg-ridgeline-prod-cus-01 --identity-name id-ridgeline-github-cus-01 -n github-main` (and `-n github-main-immutable`).
+2. Remove GitHub Actions secrets and variables: `gh secret delete AZURE_CLIENT_ID` … `ALERT_EMAIL`; `gh variable delete DB_ADMIN_OBJECT_ID` … `PIPELINE_PRINCIPAL_ID`. Disable the workflows.
+3. Remove subscription-scope role assignments of the pipeline identity (Contributor, RBAC Administrator) and the auditors' Security Reader:
+   `az role assignment delete --assignee <principalId> --scope /subscriptions/<sub>`.
+4. Remove the Entra groups `grp-ridgeline-operators` and `grp-ridgeline-auditors` (`az ad group delete`). Check: `az role assignment list --all --query "[?contains(scope,'ridgeline')]"` returns nothing.
+5. Delete the custom role *Ridgeline Operator* (after its assignments are gone): `az role definition delete -n "Ridgeline Operator"`.
+6. Delete the four `pa-inherit-tag-*` policy assignments and their Tag Contributor role assignments; delete budget `budget-ridgeline-capstone` last (it guards the teardown itself).
+
+## 3. Resource deletion order
+
+| Step | Action | Why this order |
+|---|---|---|
+| 1 | Stop traffic: disable the availability test, deactivate the web revision | No alerts storm, no new orders |
+| 2 | Remove the locks (SEC-7): `az lock delete -n lock-psql-cannotdelete …`, `lock-kv-cannotdelete` | Locks block deletion by design |
+| 3 | `az group delete -n rg-ridgeline-dr-wus3-01` (after the final export's 30-day hold, or immediately if not needed) | Holds the last copy of customer data |
+| 4 | `az group delete -n rg-ridgeline-prod-cus-01` | Deletes app, API, database, storage, ACR, workspace, alerts, identities; the Container Apps infrastructure group `rg-ridgeline-caeinfra-prod-cus-01` is removed with the environment |
+| 5 | Delete the subscription activity-log diagnostic setting `diag-activitylog-to-log-ridgeline` | It points at the deleted workspace |
+| 6 | Purge soft-deleted Key Vaults after their retention: `az keyvault purge -n kv-ridgeline-prod-cus` (purge protection: possible only after 7 days) | Secrets are gone for good |
+| 7 | Remove unrelated leftovers found by the hygiene audit (`Ridgeline_Outfitters` empty group) | Clean subscription |
+
+## 4. Verification (attach as evidence)
+
+- `az resource list --query "[?tags.Project=='ridgeline-capstone']"` → empty.
+- `az role assignment list --all --query "[?contains(scope,'ridgeline')]"` → empty; groups and custom role gone.
+- `az keyvault list-deleted` → no `kv-ridgeline-*` after the purge date.
+- Cost Management, grouped by the `Project` tag, shows $0.00 for the two days after deletion (data lags ~24 h).
+- GitHub repo archived; secrets list empty.

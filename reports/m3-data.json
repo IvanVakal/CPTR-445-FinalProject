@@ -1,0 +1,205 @@
+{
+ "asOf": "2026-12-01 05:30 UTC",
+ "hoursLive": "7.2",
+ "incidents": "Three",
+ "availAvgMs": "239",
+ "availRuns": 86,
+ "availOk": 86,
+ "availPct": 100.0,
+ "spend": "3.23",
+ "spendPct": "6.5",
+ "showback": "Showback by CostCenter, 2026-11-01 .. 2026-12-01 (USD)\n(untagged)       ch04-security-lab                3.21\n(untagged)       ch09-ts-rg                       0.01\n(untagged)       ch10-net-rg                      0.01\n(untagged)       chatrooms-rg                     0.00\n(untagged)       networkwatcherrg                 0.00\ncc-100-web       rg-ridgeline-caeinfra-prod-cus-01     0.02\ncc-200-data      rg-ridgeline-dr-wus3-01          0.00\ncc-300-shared    rg-ridgeline-dr-wus3-01          0.00\ncc-100-web       rg-ridgeline-prod-cus-01         0.00\ncc-200-data      rg-ridgeline-prod-cus-01         0.01\ncc-300-shared    rg-ridgeline-prod-cus-01         0.24\n---\ncc-300-shared                                     0.24\ncc-100-web                                        0.02\ncc-200-data                                       0.01\n(untagged)                                        3.23\nTOTAL                                             3.50\nBudget 50.0 USD, spent 3.23 USD (6.5%)",
+ "firedAlerts": "Rule                         Sev   State     Fired (UTC)           Resolved (UTC)\nalert-web-5xx-prod-cus       Sev1  Resolved  2026-12-01 01:48:37   2026-12-01 02:00:35\nalert-api-errors-prod-cus    Sev2  Resolved  2026-12-01 01:50:58   2026-12-01 02:17:01",
+ "rt": {
+  "requests": "36,000",
+  "ok": "35,672 logged 200 (all responses)",
+  "e503": "0",
+  "timeouts": "141",
+  "latency": "1,089 ms / 3.3 s",
+  "db": "no slot errors",
+  "conclusion": "Re-test with the same 250 connections: **zero 503 errors and zero API errors** (before: 5,539 and 5,522). Median latency rose from 491 ms to 1,089 ms because requests now wait for a pooled connection instead of failing, while the 97.5th percentile improved from 4.2 s to 3.3 s. That is the right trade for a store: slower at 4\u00d7 design peak, but no lost orders.",
+  "verify": "Load test #2 (03:15, same 250 connections): 0 \u00d7 503, 0 API errors, 141 client timeouts at peak; all 35,672 logged responses were 200. Alerts resolved 02:00:35 / 02:17:01 and did not re-fire."
+ },
+ "dr": {
+  "run": "46571298577 (attempt 4; attempts 46567087931, 46568850470, 46569869621 failed)",
+  "steps": [
+   [
+    "Attempt 1 (T0 03:14:46): build stops \u2014 Container Apps environment limit + PostgreSQL B1ms refused",
+    "03:21:25",
+    "6 min 39 s"
+   ],
+   [
+    "Fix 1: DR web tier moved to App Service + WAF sidecar (commit 4d45288); attempt 2 fails only on DB SKU B2s",
+    "03:34",
+    "\u2014"
+   ],
+   [
+    "Fix 2: SKU probes \u2192 Burstable refused in westus3/westus, General Purpose D2ds_v5 accepted; attempt 3 builds all infra incl. DB (10 min 40 s) but image push fails: OIDC assertion expired",
+    "03:48:34",
+    "\u2014"
+   ],
+   [
+    "Fix 3: re-authenticate before each long step. Production export paused at 03:37:46 so the drill cannot use data a lost region could not have exported",
+    "03:49",
+    "\u2014"
+   ],
+   [
+    "**Attempt 4 T0**: dr-failover run 46571298577 started",
+    "03:49:23",
+    "0"
+   ],
+   [
+    "Step 1 infrastructure (incremental: network, Key Vault, ACR, storage, DB existed from attempts 1\u20133)",
+    "03:49:51 \u2192 ~03:57",
+    "\u2248 7 min"
+   ],
+   [
+    "Step 2 images rebuilt from source into crridgelinedrwus301",
+    "~03:57",
+    "< 1 min"
+   ],
+   [
+    "Step 3 API package deployed; static content uploaded",
+    "03:57:04 \u2192 03:58:44",
+    "1 min 40 s"
+   ],
+   [
+    "App Service web tier (nginx-waf + storefront sidecars) deployed and answering",
+    "03:58:44 \u2192 04:05:04",
+    "6 min 20 s"
+   ],
+   [
+    "API first start: `dr-restore complete blob=hourly/2026-12-01T030000Z.json.gz exportedAt=03:00:00.783Z`",
+    "04:03:14",
+    "\u2014"
+   ],
+   [
+    "**T1**: 7/7 smoke tests pass on https://app-ridgeline-web-dr-wus3-01.azurewebsites.net",
+    "04:05:09",
+    "**15 min 46 s**"
+   ],
+   [
+    "Data check: tent stock production 10, recovery site 11 \u2192 order #7 (after last export) is the only data lost",
+    "04:10:27",
+    "\u2014"
+   ]
+  ],
+  "log": "# BCD-5 regional failover drill: Central US -> West US 3 (cold site)\nLast hourly export before the drill: hourly/2026-12-01T030000Z.json.gz (db-export ok 03:00:02Z, 6 orders)\n[2026-12-01T03:14:42Z] marker order placed AFTER the last export (expected to be lost in DR): Order #7\n[2026-12-01T03:14:46Z] T0: simulated loss of Central US declared (decision point D3); starting dr-failover workflow\nhttps://github.com/IvanVakal/CPTR-445-FinalProject/actions/runs/46567087931\nrun 46567087931 created 2026-12-01T03:14:48Z\n[2026-12-01T03:14:56Z] workflow run 46567087931: DR start\n[2026-12-01T03:15:29Z] step 1: infra deploy env=dr (scripts/deploy.sh dr infra) into empty rg-ridgeline-dr-wus3-01\n[2026-12-01T03:21:20Z] step 1 FAILED after 5 min 51 s:\n   - Microsoft.App/managedEnvironments cae-ridgeline-dr-wus3-01: MaxNumberOfGlobalEnvironmentsInSubExceeded\n     \"The subscription cannot have more than 1 Container App Environments.\"\n   - Microsoft.DBforPostgreSQL/flexibleServers psql-ridgeline-dr-wus3-01: \"Specified SKU is not supported in this region.\"\n     (Standard_B1ms is listed by list-skus for westus3 but the create request was rejected for this subscription)\n   Created successfully before the failure: VNet 10.20.0.0/16 + 3 subnets + 3 NSGs, private DNS zone + link,\n   Key Vault, ACR crridgelinedrwus301, storage stridgelinewebdrwus302 and stridgelinefndrwus301,\n   Function App func-ridgeline-api-dr-wus3-01 (+ plan), Log Analytics + App Insights.\n[2026-12-01T03:21:25Z] workflow ended: failure (T0 + 6 min 39 s). Attempt 1: recovery site NOT serving (fixed in attempts 2-4, see below).\nData at risk at T0: everything after the 03:00:02Z export (order #7, placed 03:14:42Z) -> 14 min 44 s of data.\n\n# Attempt 2 of the regional failover (after fixing the web tier and DB SKU, commit 4d45288)\nNewest off-region export: hourly/2026-12-01T030000Z.json.gz (03:00:02Z, 6 orders). Order #7 (03:14:42Z) is after it.\n[2026-12-01T03:29:06Z] T0: loss of Central US declared; dr-failover started\nrun 46568850470 created 2026-12-01T03:29:07Z\n[2026-12-01T03:34:2xZ] attempt 2 (run 46568850470) FAILED after 5 min 16 s, only on PostgreSQL: SkuNotAvailable for Standard_B2s.\n   The App Service plan, re-delegated web subnet and all other resources deployed.\nSKU probes in the DR resource group (temporary servers, deleted afterwards):\n   Standard_B2s      westus3  -> SkuNotAvailable (68 s)\n   Standard_B1ms     westus   -> SkuNotAvailable (66 s)\n   Standard_D2ds_v5  westus3  -> Ready (370 s)   => Burstable is refused for this subscription in the DR regions; General Purpose works.\n\n# Attempt 3 (commit ccee9d6, DR DB Standard_D2ds_v5)\nNewest off-region export at T0: check below (hourly/...); order #7 (03:14:42Z) placed after the 03:00:02Z export.\n[2026-12-01T03:37:22Z] T0: loss of Central US declared; dr-failover started\nrun 46569869621 created 2026-12-01T03:37:23Z\n[2026-12-01T03:37:46Z] prod EXPORT_ENABLED=false for the drill window (a lost region cannot export); re-enable after the drill\n[2026-12-01T03:37:51Z] attempt 3 (run 46569869621) step 1 infra: started\n[2026-12-01T03:48:31Z] attempt 3 step 1 infra SUCCEEDED (10 min 40 s, includes new PostgreSQL D2ds_v5 in westus3 and App Service plan)\n[2026-12-01T03:48:34Z] attempt 3 step 2 FAILED: AADSTS700024 \"Client assertion is not within its valid time range\" -\n   the GitHub OIDC assertion used at login had expired during the 10-minute infra step; az acr login could not get a token.\n   Fix: re-run azure/login before steps 2 and 3 of dr-failover.yml.\n\n# Attempt 4 (commit 069172a); prod export still paused, newest export at T0 = 03:00:02Z\n[2026-12-01T03:49:21Z] T0: dr-failover started\nrun 46571298577 created 2026-12-01T03:49:23Z\n[2026-12-01T04:05:51Z] prod EXPORT_ENABLED=true again (drill window closed)\n[2026-12-01T04:10:27Z] attempt 4 (run 46571298577) SUCCEEDED: recovery site live 04:05:09Z, 7/7 smoke tests on https://app-ridgeline-web-dr-wus3-01.azurewebsites.net\n   step times: infra 03:49:51 -> ~03:57; images built from source; API deploy 03:57:04; App Service web tier 03:58:44 -> 04:05:04; smoke 04:05:05-04:05:09\nDR API restore log (log-ridgeline-dr-wus3-01): dr-restore complete blob=hourly/2026-12-01T030000Z.json.gz exportedAt=2026-12-01T03:00:00.783Z restoredAt=2026-12-01T04:03:14.497Z rows={\"products\":6,\"customers\":6,\"orders\":6,\"order_items\":6}\tPrimaryResult\t2026-12-01T04:03:14Z\n[2026-12-01T04:10:27Z] tent stock  production (Central US): 10 in stock   recovery site (West US 3): 11 in stock\n   -> order #7 (1 tent, 03:14:42Z, after the last export) is absent at the recovery site = the measured data loss\n[2026-12-01T04:10:32Z] DR /health: {\"status\":\"ok\",\"version\":\"1.1.1-dr4\",\"revision\":\"local\"}",
+  "rto": "**15 min 46 s** (attempt 4, T0 03:49:23 \u2192 T1 04:05:09). Partly warm: infra from earlier attempts existed. Cold estimate \u2248 20\u201325 min (cold infra incl. DB took 10 min 40 s in attempt 3). From the **first declaration (03:14:46) to service, including diagnosing and fixing three blockers: 50 min 23 s**",
+  "rtoMet": "Yes (target 4 h)",
+  "rpo": "**49 min 22 s** of data at risk (T0 03:49:23 \u2212 export 03:00:01); actual loss = exactly order #7, proven by stock 10 vs 11",
+  "rpoMet": "Yes (target 1 h)",
+  "gaps": [
+   [
+    "**Cold site could not create a web tier**",
+    "Azure for Students allows 1 Container Apps environment per subscription; production holds it (and would in a real outage)",
+    "DR web tier on App Service for Containers B1 with the same images and WAF sidecar (webapp-appservice.bicep)",
+    "**Applied**, proven in attempt 4"
+   ],
+   [
+    "**DR database SKU refused**",
+    "Burstable SKUs refused for this offer in westus3 and westus although list-skus shows them; never tested before",
+    "Probed; DR uses General Purpose Standard_D2ds_v5 (\u2248 $0.18/h only while the cold site runs), parameter DR_DB_SKU",
+    "**Applied**"
+   ],
+   [
+    "**Pipeline sign-in expired mid-failover**",
+    "GitHub OIDC client assertion is short-lived; a 10-minute step outlived it (AADSTS700024)",
+    "azure/login again before each long step",
+    "**Applied**"
+   ],
+   [
+    "DR template had never been deployed before the drill",
+    "No rehearsal",
+    "Monthly scheduled dr-failover into the DR RG, then teardown; would have caught all three gaps",
+    "Recommended"
+   ]
+  ]
+ },
+ "baseline": [
+  [
+   "Web CPU (cores, per revision)",
+   "0.002",
+   "0.004",
+   "0.055",
+   "< 0.05 cores; spikes on deployments"
+  ],
+  [
+   "Web memory (working set)",
+   "156 MB",
+   "182 MB",
+   "196 MB",
+   "150\u2013200 MB (limit 1 GiB per replica)"
+  ],
+  [
+   "Web network in / out per minute",
+   "7.5 KB / 5.5 KB",
+   "16 KB / 10 KB",
+   "68 KB / 112 KB",
+   "Proportional to requests"
+  ],
+  [
+   "Web replicas",
+   "2.0",
+   "2",
+   "3",
+   "2 (min); more only during releases or load"
+  ],
+  [
+   "DB CPU %",
+   "7.1",
+   "9.8",
+   "17.5",
+   "< 20 %"
+  ],
+  [
+   "DB memory %",
+   "57.1",
+   "59.4",
+   "61.2",
+   "55\u201362 %"
+  ],
+  [
+   "DB storage %",
+   "13.1",
+   "13.2",
+   "13.2",
+   "flat; alert > 80 %"
+  ],
+  [
+   "DB disk IOPS consumed %",
+   "0.0",
+   "0.0",
+   "1.0",
+   "< 5 %"
+  ],
+  [
+   "DB active connections",
+   "7.5",
+   "9.0",
+   "10.0",
+   "5\u201312; hard limit ~47"
+  ],
+  [
+   "DB CPU credits remaining",
+   "67.7",
+   "87.0",
+   "89.0",
+   "> 10"
+  ],
+  [
+   "Storefront page response time (ms)",
+   "p50 104",
+   "4643",
+   "4921",
+   "n = 46 requests"
+  ],
+  [
+   "Synthetic test /health (ms)",
+   "239",
+   "318",
+   "\u2014",
+   "150\u2013400 ms"
+  ]
+ ]
+}

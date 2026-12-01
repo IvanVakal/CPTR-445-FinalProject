@@ -1,0 +1,42 @@
+# SEC-9 Defender for Cloud re-check, collected 2026-12-01T05:27:17Z
+$ az security assessment list  (unhealthy only; severity from assessment metadata)
+49 assessments, 30 unhealthy
+High    | Authentication should be enabled on Azure Container Apps | ca-ridgeline-web-prod-cus
+High    | Azure Container Apps should not be exposed to the public internet unless require | ca-ridgeline-web-prod-cus
+Medium  | Diagnostic logs in App Service should be enabled | chatrooms-app-ivan
+Low     | Email notification for high severity alerts should be enabled | <subscription>
+Medium  | Email notification to subscription owner for high severity alerts should be enab | <subscription>
+High    | Managed identity should be enabled on web apps | chatrooms-app-ivan
+High    | Microsoft Defender for App Service should be enabled | <subscription>
+High    | Microsoft Defender for Resource Manager should be enabled | <subscription>
+High    | Microsoft Defender for Storage plan should be enabled with Malware Scanning and  | <subscription>
+High    | Privileged roles should not have permanent access at the subscription and resour | <subscription>
+High    | Privileged roles should not have permanent access at the subscription and resour | <subscription>
+Low     | Subscriptions should have a contact email address for security issues | <subscription>
+High    | There should be more than one owner assigned to subscriptions | <subscription>
+image   | Update @sigstore/core | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update brace-expansion | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update cross-spawn | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update diff | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update glob | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update ip-address | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update minimatch | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update nginx | repositories-ridgeline-waf-images-sha256:5072f7d076685fdd0fc47913a8164
+image   | Update nginx | repositories-ridgeline-waf-images-sha256:49a919869adc9a50837ab4296f071
+image   | Update nginx | repositories-ridgeline-waf-images-sha256:504bc3b2dae594351673fc4afc47a
+image   | Update nginx | repositories-ridgeline-waf-images-sha256:d91d4f81fd660fe12470512314d71
+image   | Update nginx | repositories-ridgeline-waf-images-sha256:51bd1be81541d44e7c419272b5e0d
+image   | Update nginx | repositories-ridgeline-waf-images-sha256:3aef53c04b71858d027d35dd389f9
+image   | Update pacote | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update postcss-selector-parser | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update sigstore | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+image   | Update tar | repositories-ridgeline-storefront-images-sha256:136c4842acf9b49f3fff54
+
+Interpretation:
+- npm package findings (tar, glob, cross-spawn, sigstore, ...) exist ONLY on digest 136c4842..., the v1.0.0 storefront image.
+  Images built after commit c06a790 (npm removed from the runtime image) have no package findings -> FIXED.
+- 'Update nginx' is on every WAF image: it comes from the upstream owasp/modsecurity-crs:nginx-alpine base;
+  the Sunday patch rebuild picks up the fix when upstream publishes it (accepted, tracked).
+- Security contact / high-severity e-mail items were configured 2026-12-01 ~01:05 UTC; Defender re-evaluates about every 24 h.
+- Remaining High items are the formally accepted ones in Milestone 2 (public storefront, single Owner, no PIM/P2, paid plans) and
+  chatrooms-app-ivan (earlier homework, out of scope; removal proposed in the OPS-9 hygiene audit).

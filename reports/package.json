@@ -1,0 +1,10 @@
+{
+  "name": "ridgeline-reports",
+  "private": true,
+  "description": "Builds the milestone Word documents from the evidence files",
+  "scripts": {
+    "m2": "node m2.js \"../../Milestone 2 - Build Complete.docx\"",
+    "m3": "node m3.js \"../../Milestone 3 - Operations.docx\""
+  },
+  "dependencies": { "docx": "^9.0.0" }
+}
