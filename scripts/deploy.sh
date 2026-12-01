@@ -18,7 +18,9 @@ bicep_deploy() {
 }
 
 if [ "$MODE" = infra ]; then
-  # Re-apply infrastructure with the CURRENT live images and revision so no new revision is created.
+  # Re-apply all infrastructure. An existing web app is left untouched (it changes only in a release run),
+  # so an infra run can never create or move a revision.
+  if [ -n "$(live_query id)" ]; then export DEPLOY_WEB_APP=false WEB_APP_EXISTS=true; else export DEPLOY_WEB_APP=true WEB_APP_EXISTS=false; fi
   export STOREFRONT_IMAGE=$(live_query "properties.template.containers[?name=='storefront'].image | [0]")
   export WAF_IMAGE=$(live_query "properties.template.containers[?name=='nginx-waf'].image | [0]")
   export APP_VERSION=$(live_query "properties.template.containers[?name=='storefront'].env[?name=='APP_VERSION'].value | [0]")
@@ -36,6 +38,8 @@ export APP_VERSION=${APP_VERSION:-$TAG}
 LOGIN=$(az acr show -n "$ACR" --query loginServer -o tsv)
 export STOREFRONT_IMAGE="$LOGIN/ridgeline-storefront:$TAG"
 export WAF_IMAGE="$LOGIN/ridgeline-waf:$TAG"
+export DEPLOY_WEB_APP=true
+[ -n "$(live_query id)" ] && export WEB_APP_EXISTS=true || export WEB_APP_EXISTS=false
 SUFFIX="v$(echo "$TAG" | tr 'A-Z.+_' 'a-z---' | cut -c1-30)"
 export REVISION_SUFFIX=$SUFFIX
 NEW="$APP--$SUFFIX"

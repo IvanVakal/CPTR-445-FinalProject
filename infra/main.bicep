@@ -42,6 +42,12 @@ param storefrontImage string = ''
 @description('WAF (nginx + ModSecurity CRS) sidecar image.')
 param wafImage string = ''
 
+@description('Deploy (create or update) the web Container App in this run. Infra-only runs leave an existing app untouched; release runs deploy it.')
+param deployWebApp bool = true
+
+@description('The web Container App already exists (so alerts can bind to it when it is not redeployed).')
+param webAppExists bool = false
+
 @description('Revision suffix for the new web revision (e.g. v1-2-0). Empty = platform generated.')
 param revisionSuffix string = ''
 
@@ -115,6 +121,8 @@ module workload 'modules/workload.bicep' = {
     storefrontImage: storefrontImage
     wafImage: wafImage
     revisionSuffix: revisionSuffix
+    deployWebApp: deployWebApp
+    webAppExists: webAppExists
     liveRevision: liveRevision
     dbAdminObjectId: dbAdminObjectId
     dbAdminUpn: dbAdminUpn

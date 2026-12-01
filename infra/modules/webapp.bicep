@@ -10,6 +10,8 @@ param acrName string
 param keyVaultName string
 param staticStorageName string
 param deployApp bool
+@description('App exists already; used to read its address when it is not redeployed.')
+param appExists bool = false
 param storefrontImage string
 param wafImage string
 param revisionSuffix string
@@ -186,6 +188,10 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
   }
 }
 
+resource appExisting 'Microsoft.App/containerApps@2024-03-01' existing = if (!deployApp && appExists) {
+  name: appName
+}
+
 resource cert 'Microsoft.App/managedEnvironments/managedCertificates@2024-03-01' = if (deployApp && !empty(customDomain)) {
   parent: cae
   name: certName
@@ -207,9 +213,9 @@ resource appDiag 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = if
   }
 }
 
-output appId string = deployApp ? app.id : ''
+output appId string = (deployApp || appExists) ? resourceId('Microsoft.App/containerApps', appName) : ''
 output appName string = appName
-output fqdn string = deployApp ? app!.properties.configuration.ingress.fqdn : ''
+output fqdn string = deployApp ? app!.properties.configuration.ingress.fqdn : (appExists ? appExisting!.properties.configuration.ingress.fqdn : '')
 output latestRevision string = deployApp ? app!.properties.latestRevisionName : ''
 output envDefaultDomain string = cae.properties.defaultDomain
 output envStaticIp string = cae.properties.staticIp

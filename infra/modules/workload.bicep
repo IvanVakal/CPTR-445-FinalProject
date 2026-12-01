@@ -8,6 +8,8 @@ param appVersion string
 param storefrontImage string
 param wafImage string
 param revisionSuffix string
+param deployWebApp bool
+param webAppExists bool
 param liveRevision string
 param dbAdminObjectId string
 param dbAdminUpn string
@@ -141,7 +143,8 @@ module web 'webapp.bicep' = {
     acrName: acr.outputs.name
     keyVaultName: keyvault.outputs.name
     staticStorageName: staticStorage.outputs.name
-    deployApp: !empty(storefrontImage)
+    deployApp: deployWebApp && !empty(storefrontImage)
+    appExists: webAppExists
     storefrontImage: storefrontImage
     wafImage: wafImage
     revisionSuffix: revisionSuffix
@@ -153,7 +156,7 @@ module web 'webapp.bicep' = {
   }
 }
 
-module alerts 'alerts.bicep' = if (!empty(storefrontImage)) {
+module alerts 'alerts.bicep' = if ((deployWebApp && !empty(storefrontImage)) || webAppExists) {
   name: 'alerts'
   params: {
     location: location
