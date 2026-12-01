@@ -48,12 +48,15 @@ scripts/
   smoke-test.sh            release gate
   rollback.sh              shift traffic back to an earlier revision
   loadtest.sh              autoscale test (OPS-4)
-  evidence/                commands that produce the evidence in the milestone reports
+  evidence/                commands that produce the evidence (collect-m2, collect-ops1, cost-showback,
+                           mfa-claims, hygiene-audit for OPS-9)
+reports/                   builds the milestone Word documents; refresh-m3.sh re-queries live data
 .github/workflows/
   ci-cd.yml                test → infra → build+scan → staging revision → smoke gate → production → tag
   rollback.yml             one-click rollback
   dr-failover.yml          build the West US 3 recovery site from source
-docs/                      runbook, continuity plan, patching, access management, change records, KQL
+docs/                      runbook, continuity plan, decommission plan, patching, access management,
+                           change records CR-001..CR-010, KQL
 VERSION                    release version (shown in the site footer, /health and every log line)
 ```
 
