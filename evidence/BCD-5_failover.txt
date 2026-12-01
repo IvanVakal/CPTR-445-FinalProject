@@ -38,3 +38,14 @@ run 46569869621 created 2026-12-01T03:37:23Z
 [2026-12-01T03:48:34Z] attempt 3 step 2 FAILED: AADSTS700024 "Client assertion is not within its valid time range" -
    the GitHub OIDC assertion used at login had expired during the 10-minute infra step; az acr login could not get a token.
    Fix: re-run azure/login before steps 2 and 3 of dr-failover.yml.
+
+# Attempt 4 (commit 069172a); prod export still paused, newest export at T0 = 03:00:02Z
+[2026-12-01T03:49:21Z] T0: dr-failover started
+run 46571298577 created 2026-12-01T03:49:23Z
+[2026-12-01T04:05:51Z] prod EXPORT_ENABLED=true again (drill window closed)
+[2026-12-01T04:10:27Z] attempt 4 (run 46571298577) SUCCEEDED: recovery site live 04:05:09Z, 7/7 smoke tests on https://app-ridgeline-web-dr-wus3-01.azurewebsites.net
+   step times: infra 03:49:51 -> ~03:57; images built from source; API deploy 03:57:04; App Service web tier 03:58:44 -> 04:05:04; smoke 04:05:05-04:05:09
+DR API restore log (log-ridgeline-dr-wus3-01): dr-restore complete blob=hourly/2026-12-01T030000Z.json.gz exportedAt=2026-12-01T03:00:00.783Z restoredAt=2026-12-01T04:03:14.497Z rows={"products":6,"customers":6,"orders":6,"order_items":6}	PrimaryResult	2026-12-01T04:03:14Z
+[2026-12-01T04:10:27Z] tent stock  production (Central US): 10 in stock   recovery site (West US 3): 11 in stock
+   -> order #7 (1 tent, 03:14:42Z, after the last export) is absent at the recovery site = the measured data loss
+[2026-12-01T04:10:32Z] DR /health: {"status":"ok","version":"1.1.1-dr4","revision":"local"}

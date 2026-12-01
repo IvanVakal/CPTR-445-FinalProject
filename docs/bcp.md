@@ -59,7 +59,7 @@ If the IC cannot be reached within 15 min, the course instructor (acting operato
 2. Point the API at it: `az functionapp config appsettings set -g rg-ridgeline-prod-cus-01 -n func-ridgeline-api-prod-cus-01 --settings PGHOST=psql-ridgeline-prod-cus-01-pitr.postgres.database.azure.com`
 3. Verify with `/health/deep` and the order count; keep the original server for 7 days, then delete it under a change request.
 
-## Findings from the 2026-12-01 drill (must be fixed before the 4-hour RTO can be promised)
+## Findings from the 2026-12-01 drill (all three fixed the same night — CR-009; failover then succeeded in 15 min 46 s)
 
 1. **Container Apps environment limit.** Azure for Students allows one Container Apps environment per subscription;
    production uses it, so the cold site cannot create its web tier (`MaxNumberOfGlobalEnvironmentsInSubExceeded`).
@@ -69,6 +69,6 @@ If the IC cannot be reached within 15 min, the course instructor (acting operato
 3. **Export freshness.** Before a planned drill or failback, check the newest blob in `db-exports` directly (logs arrive minutes late); avoid restarting the API at :00.
    Add an alert when the newest export is older than 70 minutes.
 
-**Interim decision (D3) until finding 1 is fixed:** if Central US is lost, show a maintenance page, keep the hourly
-exports in West US 3 safe, and recover in Central US when the region returns. Tell the client the 4-hour RTO for a
-full regional loss is not guaranteed until the DR web tier is redesigned.
+Resolution: (1) DR web tier now runs on App Service for Containers (`webHosting=appservice`); (2) DR database uses
+General Purpose `Standard_D2ds_v5`; (3) the failover workflow re-authenticates before each long step.
+Measured on attempt 4: RTO 15 min 46 s (target 4 h), RPO 49 min 22 s (target 1 h).
