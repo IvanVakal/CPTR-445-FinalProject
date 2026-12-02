@@ -8,7 +8,7 @@ const D = JSON.parse(fs.readFileSync(`${__dirname}/m3-data.json`, 'utf8')); // m
 const GH = 'https://github.com/IvanVakal/CPTR-445-FinalProject';
 
 const c = [];
-const add = (...x) => x.flat().forEach((y) => c.push(y));
+const add = (...x) => x.flat(Infinity).forEach((y) => c.push(y));
 
 add(
   new L.Paragraph({ children: [L.t('Milestone 3: Operations', { size: 40, bold: true, color: '24452F' })], spacing: { after: 60 } }),
