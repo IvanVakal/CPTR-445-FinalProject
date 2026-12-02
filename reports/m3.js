@@ -139,7 +139,15 @@ add(h2('OPS-6: Budget and Showback'),
     ['Showback', 'Cost grouped by the CostCenter tag: CC-100-Web (storefront, API), CC-200-Data (database, storage), CC-300-Shared (network, Key Vault, ACR, monitoring)'],
   ], [1.3, 5.5]),
   code(D.showback, 'Showback query output (scripts/evidence/cost-showback.sh)'),
-  p('**Why Ridgeline lines are missing:** Azure Cost Management publishes usage 8–24 hours after it happens, and the Ridgeline resources were created on 2026-11-30 21:08 UTC. The $3.21 shown is earlier course labs in other resource groups. Expected Ridgeline run-rate from the estimate (ARC-8): about $1.4/day (database $0.55, Container Apps $0.6, ACR $0.17, other < $0.1), plus about $0.6 for the DR drill. That projects to about **$13 for the operating week**, leaving the project well under $50. The showback table will be re-run and attached when the data arrives.'),
+  (() => {
+    const rows = D.showback.split('\n').map((l) => l.trim().split(/\s+/)).filter((a) => a.length === 3 && /^\d/.test(a[2]));
+    const sum = (f) => rows.filter(f).reduce((t, a) => t + Number(a[2]), 0).toFixed(2);
+    const prod = sum((a) => a[1] === 'rg-ridgeline-prod-cus-01' || a[1].startsWith('rg-ridgeline-caeinfra') || a[1].startsWith('flex-'));
+    const dr = sum((a) => a[1] === 'rg-ridgeline-dr-wus3-01');
+    const other = sum((a) => !a[1].startsWith('rg-ridgeline') && !a[1].startsWith('flex-'));
+    return p(`**Reading the showback.** Cost Management publishes usage 8–24 hours late, so the table runs about a day behind. Ridgeline so far: **$${prod}** for production (including the Container Apps infrastructure group) and **$${dr}** for the DR drill in West US 3. The remaining $${other} is earlier course labs in other resource groups, which are untagged. The budget figure ($${D.spend}) and the showback total differ slightly because they are refreshed at different times. The expected run-rate from the estimate (ARC-8) is about $1.4/day (database $0.55, Container Apps $0.6, ACR $0.17, other < $0.1), about **$13 for the operating week**, well under $50.`);
+  })(),
+  p('**Finding: the showback puts almost everything under CC-300-Shared.** Bicep tags each tier correctly (web resources CC-100-Web, database and storage CC-200-Data). But the governance policy uses the built-in "Inherit a tag from the resource group", which **replaces** a resource\'s tag with the resource group\'s value, and `rg-ridgeline-prod-cus-01` is tagged CC-300-Shared. So every resource in it, including the database and the web app, reports as shared. The fix is to assign "Inherit a tag from the resource group if missing" instead, which fills gaps without overwriting the tier tags, and then re-run remediation. It is planned as a change for the operating week. Until then, cost by tier is read from the resource type (database, Container Apps, Functions) rather than from the tag.'),
   bullet('**Recommendation to the client:** the ACR registry ($5/month) and the always-on minimum of 2 web replicas are the largest fixed costs after the database. Outside sale periods the web minimum can drop to 1 replica at night with a scheduled scale rule, saving about $6/month.'),
   evidence('OPS-6', '`infra/governance.bicep` (budget), `scripts/evidence/cost-showback.sh`, output above.'),
 );

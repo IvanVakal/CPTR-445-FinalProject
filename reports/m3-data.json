@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-01 05:30 UTC",
- "hoursLive": "7.2",
+ "asOf": "2026-12-02 14:14 UTC",
+ "hoursLive": "39.9",
  "incidents": "Three",
- "availAvgMs": "239",
- "availRuns": 86,
- "availOk": 86,
+ "availAvgMs": "198",
+ "availRuns": 479,
+ "availOk": 479,
  "availPct": 100.0,
- "spend": "3.23",
- "spendPct": "6.5",
- "showback": "Showback by CostCenter, 2026-11-01 .. 2026-12-01 (USD)\n(untagged)       ch04-security-lab                3.21\n(untagged)       ch09-ts-rg                       0.01\n(untagged)       ch10-net-rg                      0.01\n(untagged)       chatrooms-rg                     0.00\n(untagged)       networkwatcherrg                 0.00\ncc-100-web       rg-ridgeline-caeinfra-prod-cus-01     0.02\ncc-200-data      rg-ridgeline-dr-wus3-01          0.00\ncc-300-shared    rg-ridgeline-dr-wus3-01          0.00\ncc-100-web       rg-ridgeline-prod-cus-01         0.00\ncc-200-data      rg-ridgeline-prod-cus-01         0.01\ncc-300-shared    rg-ridgeline-prod-cus-01         0.24\n---\ncc-300-shared                                     0.24\ncc-100-web                                        0.02\ncc-200-data                                       0.01\n(untagged)                                        3.23\nTOTAL                                             3.50\nBudget 50.0 USD, spent 3.23 USD (6.5%)",
+ "spend": "4.91",
+ "spendPct": "9.8",
+ "showback": "Showback by CostCenter, 2026-11-01 .. 2026-12-02 (USD)\n(untagged)       ch04-security-lab                3.21\n(untagged)       ch09-ts-rg                       0.01\n(untagged)       ch10-net-rg                      0.01\n(untagged)       chatrooms-rg                     0.00\ncc-300-shared    flex-4ece0a52b9b97172afc7a06ed9ac718421929ad307457630f5d15c2c5030eb1e     0.00\n(untagged)       networkwatcherrg                 0.00\ncc-300-shared    rg-ridgeline-caeinfra-prod-cus-01     0.00\ncc-100-web       rg-ridgeline-caeinfra-prod-cus-01     0.17\ncc-200-data      rg-ridgeline-dr-wus3-01          0.00\n(untagged)       rg-ridgeline-dr-wus3-01          0.00\ncc-300-shared    rg-ridgeline-dr-wus3-01          0.44\ncc-100-web       rg-ridgeline-prod-cus-01         0.00\ncc-200-data      rg-ridgeline-prod-cus-01         0.01\ncc-300-shared    rg-ridgeline-prod-cus-01         1.26\n---\ncc-300-shared                                     1.70\ncc-100-web                                        0.17\ncc-200-data                                       0.01\n(untagged)                                        3.23\nTOTAL                                             5.11\nBudget 50.0 USD, spent 4.91 USD (9.8%)",
  "firedAlerts": "Rule                         Sev   State     Fired (UTC)           Resolved (UTC)\nalert-web-5xx-prod-cus       Sev1  Resolved  2026-12-01 01:48:37   2026-12-01 02:00:35\nalert-api-errors-prod-cus    Sev2  Resolved  2026-12-01 01:50:58   2026-12-01 02:17:01",
  "rt": {
   "requests": "36,000",
@@ -119,23 +119,23 @@
  "baseline": [
   [
    "Web CPU (cores, per revision)",
-   "0.002",
-   "0.004",
+   "0.001",
+   "0.001",
    "0.055",
    "< 0.05 cores; spikes on deployments"
   ],
   [
    "Web memory (working set)",
-   "156 MB",
-   "182 MB",
+   "160 MB",
+   "165 MB",
    "196 MB",
    "150\u2013200 MB (limit 1 GiB per replica)"
   ],
   [
    "Web network in / out per minute",
-   "7.5 KB / 5.5 KB",
-   "16 KB / 10 KB",
-   "68 KB / 112 KB",
+   "6.6 KB / 4.4 KB",
+   "7 KB / 5 KB",
+   "71 KB / 154 KB",
    "Proportional to requests"
   ],
   [
@@ -147,21 +147,21 @@
   ],
   [
    "DB CPU %",
-   "7.1",
-   "9.8",
-   "17.5",
+   "6.8",
+   "10.4",
+   "25.0",
    "< 20 %"
   ],
   [
    "DB memory %",
-   "57.1",
-   "59.4",
-   "61.2",
+   "55.5",
+   "57.6",
+   "62.2",
    "55\u201362 %"
   ],
   [
    "DB storage %",
-   "13.1",
+   "13.2",
    "13.2",
    "13.2",
    "flat; alert > 80 %"
@@ -176,28 +176,28 @@
   [
    "DB active connections",
    "7.5",
-   "9.0",
+   "8.5",
    "10.0",
    "5\u201312; hard limit ~47"
   ],
   [
    "DB CPU credits remaining",
-   "67.7",
-   "87.0",
-   "89.0",
+   "178.7",
+   "305.0",
+   "314.0",
    "> 10"
   ],
   [
    "Storefront page response time (ms)",
-   "p50 104",
-   "4643",
-   "4921",
-   "n = 46 requests"
+   "p50 67",
+   "4797",
+   "6341",
+   "n = 109 requests"
   ],
   [
    "Synthetic test /health (ms)",
-   "239",
-   "318",
+   "198",
+   "256",
    "\u2014",
    "150\u2013400 ms"
   ]
