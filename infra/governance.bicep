@@ -76,11 +76,13 @@ resource auditorSecurityReader 'Microsoft.Authorization/roleAssignments@2022-04-
 }
 
 // ---------- SEC-8: tags enforced automatically ----------
-var inheritTagPolicy = '/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54'
+// Built-in "Inherit a tag from the resource group if missing" (CR-013): fills a missing tag but never overwrites
+// the per-tier CostCenter that Bicep sets (the earlier "Inherit a tag from the resource group" replaced it).
+var inheritTagPolicy = '/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070'
 var tagNames = ['Owner', 'Environment', 'CostCenter', 'Project']
 
 resource inheritTags 'Microsoft.Authorization/policyAssignments@2024-04-01' = [for t in tagNames: {
-  name: 'pa-inherit-tag-${toLower(t)}'
+  name: 'pa-inherit-tag-ifmissing-${toLower(t)}'
   location: location
   identity: { type: 'SystemAssigned' }
   properties: {
@@ -94,7 +96,7 @@ resource inheritTags 'Microsoft.Authorization/policyAssignments@2024-04-01' = [f
 
 // The Modify effect needs Tag Contributor for its managed identity.
 resource tagContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (t, i) in tagNames: {
-  name: guid(subscription().id, 'pa-inherit-tag', t)
+  name: guid(subscription().id, 'pa-inherit-tag-ifmissing', t)
   properties: {
     principalId: inheritTags[i].identity.principalId
     principalType: 'ServicePrincipal'
