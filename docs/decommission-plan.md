@@ -3,6 +3,14 @@
 When: after the Milestone 4 demo and grading, under one change request (CR-DECOM). Owner: Ivan Vakal (only Owner).
 Goal: no customer data left behind, no access left behind, no cost left behind — and proof of each.
 
+**Before you start (another engineer can run this plan):** sign in with `az login` as the subscription Owner (MFA),
+`gh auth login` with admin rights on the repository, then `source scripts/env.sh prod`. Open a change record
+(CR-DECOM) from `docs/change-records/TEMPLATE.md`. Do the sections in order: **1 → 2 → 3 → 4**. The order matters:
+data is saved before anything is deleted (1); the pipeline's access is removed before resources (2), so a push
+cannot recreate what you delete; locks come off just before the groups are deleted (3); the budget and activity-log
+setting go last because they watch the teardown. Expected time: about 1 hour of work, plus the 7-day Key Vault
+purge wait and the optional 30-day hold on the final export.
+
 ## 1. Data retention (before anything is deleted)
 
 | Data | Class (SEC-1) | Decision | How |
@@ -22,7 +30,7 @@ Goal: no customer data left behind, no access left behind, no cost left behind �
    `az role assignment delete --assignee <principalId> --scope /subscriptions/<sub>`.
 4. Remove the Entra groups `grp-ridgeline-operators` and `grp-ridgeline-auditors` (`az ad group delete`). Check: `az role assignment list --all --query "[?contains(scope,'ridgeline')]"` returns nothing.
 5. Delete the custom role *Ridgeline Operator* (after its assignments are gone): `az role definition delete -n "Ridgeline Operator"`.
-6. Delete the four `pa-inherit-tag-*` policy assignments and their Tag Contributor role assignments; delete budget `budget-ridgeline-capstone` last (it guards the teardown itself).
+6. Delete the four `pa-inherit-tag-ifmissing-*` policy assignments (CR-013) and their Tag Contributor role assignments (leave `sys.regionrestriction` and `SecurityCenterBuiltIn`: they belong to Azure for Students and Defender, not this project); delete budget `budget-ridgeline-capstone` last (it guards the teardown itself).
 
 ## 3. Resource deletion order
 
@@ -34,7 +42,7 @@ Goal: no customer data left behind, no access left behind, no cost left behind �
 | 4 | `az group delete -n rg-ridgeline-prod-cus-01` | Deletes app, API, database, storage, ACR, workspace, alerts, identities; the Container Apps infrastructure group `rg-ridgeline-caeinfra-prod-cus-01` is removed with the environment |
 | 5 | Delete the subscription activity-log diagnostic setting `diag-activitylog-to-log-ridgeline` | It points at the deleted workspace |
 | 6 | Purge soft-deleted Key Vaults after their retention: `az keyvault purge -n kv-ridgeline-prod-cus` (purge protection: possible only after 7 days) | Secrets are gone for good |
-| 7 | Remove unrelated leftovers found by the hygiene audit (`Ridgeline_Outfitters` empty group) | Clean subscription |
+| 7 | Run `scripts/evidence/hygiene-audit.sh 1` and remove anything it still lists for this project (the empty `Ridgeline_Outfitters` group was already removed under CR-014) | Clean subscription |
 
 ## 4. Verification (attach as evidence)
 

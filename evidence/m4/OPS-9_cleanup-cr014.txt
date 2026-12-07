@@ -1,0 +1,101 @@
+# CR-014 OPS-9 cleanup, started 2026-12-07T19:01:29Z
+
+## 1. Remove unused NSG rule Allow-Data-IntraSubnet (prod + DR); DB high availability is disabled
+deleted nsg-data-prod-cus/Allow-Data-IntraSubnet
+  nsg-data-prod-cus now: 100	Allow-Postgres-From-App	Allow
+  nsg-data-prod-cus now: 120	Allow-AzureLoadBalancer	Allow
+  nsg-data-prod-cus now: 200	Deny-Mgmt-Ports-Internet	Deny
+  nsg-data-prod-cus now: 4096	Deny-All-Inbound	Deny
+deleted nsg-data-dr-wus3/Allow-Data-IntraSubnet
+  nsg-data-dr-wus3 now: 100	Allow-Postgres-From-App	Allow
+  nsg-data-dr-wus3 now: 120	Allow-AzureLoadBalancer	Allow
+  nsg-data-dr-wus3 now: 200	Deny-Mgmt-Ports-Internet	Deny
+  nsg-data-dr-wus3 now: 4096	Deny-All-Inbound	Deny
+
+## 2. Remove role assignments whose principal no longer exists (identities from the DR drill)
+deleted d0b0c0e1-9176-55de-ba21-01c507e90b57 on /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-dr-wus3-01/providers/Microsoft.Storage/storageAccounts/stridgelinedrwus301
+deleted 07eec231-3f9f-53f2-88bd-27d26d51708b on /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-dr-wus3-01/providers/Microsoft.KeyVault/vaults/kv-ridgeline-dr-wus3
+
+## 3. Delete the empty resource group Ridgeline_Outfitters
+resources in group: 0
+deleted Ridgeline_Outfitters
+
+## 4. Remove container images older than the newest 3 releases
+deleted ridgeline-storefront:1.2.0-15
+deleted ridgeline-storefront:1.1.1-13
+deleted ridgeline-storefront:1.1.1-12
+deleted ridgeline-storefront:1.1.1-11
+deleted ridgeline-storefront:1.1.0-9
+deleted ridgeline-storefront:1.0.0-5
+ridgeline-storefront kept: 1.2.0-p20261206-20 1.2.0-19 1.2.0-16 
+deleted ridgeline-waf:1.2.0-15
+deleted ridgeline-waf:1.1.1-13
+deleted ridgeline-waf:1.1.1-12
+deleted ridgeline-waf:1.1.1-11
+deleted ridgeline-waf:1.1.0-9
+deleted ridgeline-waf:1.0.0-5
+ridgeline-waf kept: 1.2.0-p20261206-20 1.2.0-19 1.2.0-16 
+
+## 5. Log retention (interactive) and archive (total) per table
+  log-ridgeline-prod-cus-01: AzureActivity 90 365 
+  log-ridgeline-prod-cus-01: AzureDiagnostics not present
+  log-ridgeline-prod-cus-01: FunctionAppLogs 30 90 
+  log-ridgeline-prod-cus-01: AzureMetrics 30 90 
+  log-ridgeline-prod-cus-01: ContainerAppConsoleLogs_CL not present
+  log-ridgeline-dr-wus3-01: AzureActivity 90 365 
+  log-ridgeline-dr-wus3-01: AzureDiagnostics not present
+  log-ridgeline-dr-wus3-01: FunctionAppLogs 30 90 
+  log-ridgeline-dr-wus3-01: AzureMetrics 30 90 
+  log-ridgeline-dr-wus3-01: ContainerAppConsoleLogs_CL not present
+
+## 6. Tag the auto-created Application Insights resources (ARC-9)
+ERROR: (ResourceNotFound) The Resource 'microsoft.insights/actiongroups/Application' under resource group 'rg-ridgeline-prod-cus-01' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+Code: ResourceNotFound
+Message: The Resource 'microsoft.insights/actiongroups/Application' under resource group 'rg-ridgeline-prod-cus-01' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+ERROR: az resource: error: argument --ids: invalid ResourceId value: 'Insights'
+ERROR: az resource: error: argument --ids: invalid ResourceId value: 'Smart'
+ERROR: az resource: error: argument --ids: invalid ResourceId value: 'Detection'
+ERROR: (ResourceNotFound) The Resource 'microsoft.alertsmanagement/smartDetectorAlertRules/Failure' under resource group 'rg-ridgeline-prod-cus-01' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+Code: ResourceNotFound
+Message: The Resource 'microsoft.alertsmanagement/smartDetectorAlertRules/Failure' under resource group 'rg-ridgeline-prod-cus-01' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix
+ERROR: az resource: error: argument --ids: invalid ResourceId value: 'Anomalies'
+ERROR: az resource: error: argument --ids: invalid ResourceId value: '-'
+ERROR: az resource: error: argument --ids: invalid ResourceId value: 'appi-ridgeline-prod-cus-01'
+
+## 7. Verify the service
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import urllib.request,sys; print('/health/deep', urllib.request.urlopen(sys.argv[1]+'/health/deep', timeout=30).read().decode())
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+finished 2026-12-07T19:06:33Z
+
+## 6 (re-run). Tag the auto-created Application Insights resources (names contain spaces)
+tagged Application Insights Smart Detection
+tagged Failure Anomalies - appi-ridgeline-prod-cus-01
+
+## 7 (re-check 2026-12-07T19:08:20Z). One /health/deep at 19:06:25 returned 503: the storefront's call to the API timed out after 8 s
+while the Flex Consumption API instance (24a2244f, last log 19:04:53) was recycling; no request reached the data tier, so the
+NSG change on the data subnet is not involved. Next request at 19:06:48 returned 200 (107 ms). 15 further checks:
+  status counts {200: 15}
+  last body {"status":"ok","version":"1.2.0-p20261206","api":{"status":"ok","version":"1.2.0-p20261206","db":"ok","dbLatencyMs":2}}
+finished 2026-12-07T19:08:38Z
+
+## 5 (note). AzureDiagnostics and ContainerAppConsoleLogs_CL are classic tables. Azure refused the change:
+##   "Changing Classic table ... by using DataCollectionRuleBased tables api is forbidden, please migrate the table first"
+## They keep the 30-day workspace retention; their evidence is already exported to evidence/ in the repo.

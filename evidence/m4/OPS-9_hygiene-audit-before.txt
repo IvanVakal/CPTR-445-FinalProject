@@ -1,0 +1,138 @@
+# OPS-9 hygiene audit, 2026-12-07T18:40:30Z, look-back 7 days
+
+## 1. Resource groups in the subscription (anything not ridgeline-* is outside this project)
+Name                               Location    Project
+---------------------------------  ----------  ------------------
+NetworkWatcherRG                   centralus
+chatrooms-rg                       centralus
+Ridgeline_Outfitters               centralus
+rg-ridgeline-prod-cus-01           centralus   ridgeline-capstone
+rg-ridgeline-caeinfra-prod-cus-01  centralus   ridgeline-capstone
+rg-ridgeline-dr-wus3-01            westus3     ridgeline-capstone
+Fix for a leftover group (after confirming it is unused): az group delete -n <name>
+
+## 2. Inactive web revisions (kept for rollback; keep the newest 2, remove older)
+Name                                            Active    Traffic    Created
+----------------------------------------------  --------  ---------  -------------------------
+ca-ridgeline-web-prod-cus--v1-0-0-5             False     0          2026-11-30T22:17:41+00:00
+ca-ridgeline-web-prod-cus--v1-0-0-5r            False     0          2026-12-01T01:21:50+00:00
+ca-ridgeline-web-prod-cus--v1-1-0-9             False     0          2026-12-01T01:35:47+00:00
+ca-ridgeline-web-prod-cus--v1-1-1-11            False     0          2026-12-01T02:22:03+00:00
+ca-ridgeline-web-prod-cus--v1-1-1-12            False     0          2026-12-01T03:28:24+00:00
+ca-ridgeline-web-prod-cus--v1-1-1-13            False     0          2026-12-01T04:34:23+00:00
+ca-ridgeline-web-prod-cus--v1-2-0-15            False     0          2026-12-01T04:52:59+00:00
+ca-ridgeline-web-prod-cus--v1-2-0-16            False     0          2026-12-01T13:39:04+00:00
+ca-ridgeline-web-prod-cus--v1-2-0-19            False     0          2026-12-02T14:34:40+00:00
+ca-ridgeline-web-prod-cus--v1-2-0-p20261206-20  True      100        2026-12-06T16:57:16+00:00
+Note: maxInactiveRevisions=10 in webapp.bicep caps these automatically.
+
+## 3. Container images in ACR (tags older than the last 3 releases are candidates)
+- ridgeline-storefront
+    keep   1.2.0-p20261206-20
+    keep   1.2.0-19
+    keep   1.2.0-16
+    remove 1.2.0-15
+    remove 1.1.1-13
+    remove 1.1.1-12
+    remove 1.1.1-11
+    remove 1.1.0-9
+    remove 1.0.0-5
+- ridgeline-waf
+    keep   1.2.0-p20261206-20
+    keep   1.2.0-19
+    keep   1.2.0-16
+    remove 1.2.0-15
+    remove 1.1.1-13
+    remove 1.1.1-12
+    remove 1.1.1-11
+    remove 1.1.0-9
+    remove 1.0.0-5
+Fix: az acr repository delete -n crridgelineprodcus01 --image <repo>:<tag> --yes
+
+## 4. NSG rules with no matched traffic in 7 days (candidates for removal or justification)
+-------------  -----------  ------  -----------------  -----------------------------------------
+PrimaryResult  Out          0       NSG-DATA-PROD-CUS  DefaultRule_AllowVnetOutBound
+PrimaryResult  Out          0       NSG-DATA-PROD-CUS  DefaultRule_AllowInternetOutBound
+PrimaryResult  Out          0       NSG-DATA-PROD-CUS  DefaultRule_DenyAllOutBound
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  UserRule_Allow-Postgres-From-App
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  UserRule_Allow-AzureLoadBalancer
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  UserRule_Allow-Data-IntraSubnet
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  UserRule_Deny-Mgmt-Ports-Internet
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  UserRule_Deny-All-Inbound
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  DefaultRule_AllowVnetInBound
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  DefaultRule_AllowAzureLoadBalancerInBound
+PrimaryResult  In           0       NSG-DATA-PROD-CUS  DefaultRule_DenyAllInBound
+PrimaryResult  Out          0       NSG-APP-PROD-CUS   DefaultRule_AllowVnetOutBound
+PrimaryResult  Out          0       NSG-APP-PROD-CUS   DefaultRule_AllowInternetOutBound
+PrimaryResult  Out          0       NSG-APP-PROD-CUS   DefaultRule_DenyAllOutBound
+PrimaryResult  In           0       NSG-APP-PROD-CUS   UserRule_Allow-AzureLoadBalancer
+PrimaryResult  In           0       NSG-APP-PROD-CUS   UserRule_Allow-App-IntraSubnet
+PrimaryResult  In           0       NSG-APP-PROD-CUS   UserRule_Deny-Mgmt-Ports-Internet
+PrimaryResult  In           0       NSG-APP-PROD-CUS   UserRule_Deny-All-Inbound
+PrimaryResult  In           0       NSG-APP-PROD-CUS   DefaultRule_AllowVnetInBound
+PrimaryResult  In           0       NSG-APP-PROD-CUS   DefaultRule_AllowAzureLoadBalancerInBound
+PrimaryResult  In           0       NSG-APP-PROD-CUS   DefaultRule_DenyAllInBound
+PrimaryResult  Out          0       NSG-WEB-PROD-CUS   DefaultRule_AllowVnetOutBound
+PrimaryResult  Out          0       NSG-WEB-PROD-CUS   DefaultRule_AllowInternetOutBound
+PrimaryResult  Out          0       NSG-WEB-PROD-CUS   DefaultRule_DenyAllOutBound
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   UserRule_Allow-HTTPS-Internet
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   UserRule_Allow-HTTP-Redirect-Internet
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   UserRule_Allow-AzureLoadBalancer
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   UserRule_Allow-Web-IntraSubnet
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   UserRule_Deny-Mgmt-Ports-Internet
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   UserRule_Deny-All-Inbound
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   DefaultRule_AllowVnetInBound
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   DefaultRule_AllowAzureLoadBalancerInBound
+PrimaryResult  In           0       NSG-WEB-PROD-CUS   DefaultRule_DenyAllInBound
+Rules never listed above had no counter events at all. Deny rules with 0 hits stay (they are controls, not allowances).
+
+## 5. Private DNS zones and links
+Zone                                                    Rg                        Records    Links
+------------------------------------------------------  ------------------------  ---------  -------
+ridgeline-dr-wus3.private.postgres.database.azure.com   rg-ridgeline-dr-wus3-01   1          1
+ridgeline-prod-cus.private.postgres.database.azure.com  rg-ridgeline-prod-cus-01  2          1
+
+## 6. Untagged resources (policy should have tagged them)
+Name                                            Rg
+----------------------------------------------  ------------------------
+NetworkWatcher_centralus                        NetworkWatcherRG
+NetworkWatcher_westus3                          NetworkWatcherRG
+chatrooms-plan                                  chatrooms-rg
+chatrooms-app-Ivan                              chatrooms-rg
+oidc-msi-ba5f                                   chatrooms-rg
+NetworkWatcher_mexicocentral                    NetworkWatcherRG
+Application Insights Smart Detection            rg-ridgeline-prod-cus-01
+Failure Anomalies - appi-ridgeline-prod-cus-01  rg-ridgeline-prod-cus-01
+
+## 7. Role assignments whose principal no longer exists
+Role                      Scope
+------------------------  ----------------------------------------------------------------------------------------------------------------------------------------------------------
+Storage Blob Data Reader  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-dr-wus3-01/providers/Microsoft.Storage/storageAccounts/stridgelinedrwus301
+Key Vault Secrets User    /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-dr-wus3-01/providers/Microsoft.KeyVault/vaults/kv-ridgeline-dr-wus3
+Fix: az role assignment delete --ids <assignment id>
+
+## 8. Soft-deleted Key Vaults (names held until purge date)
+Name            Deleted                    Purge
+--------------  -------------------------  -------------------------
+ch04-kv-ivanav  2026-11-10T13:20:39+00:00  2027-02-08T13:20:39+00:00
+
+## 9. Log retention and archive settings
+Workspace                  RetentionDays    DailyCapGB
+-------------------------  ---------------  ------------
+log-ridgeline-prod-cus-01  30               1.0
+log-ridgeline-dr-wus3-01   30               1.0
+ContainerAppConsoleLogs_CL	30	30	Analytics
+FunctionAppLogs	30	30	Analytics
+AzureDiagnostics	30	30	Analytics
+AzureActivity	90	90	Analytics
+Archive: set totalRetentionInDays (e.g. 90) on audit tables: az monitor log-analytics workspace table update -g rg-ridgeline-prod-cus-01 --workspace-name log-ridgeline-prod-cus-01 -n AzureActivity --total-retention-time 90
+Blob retention: DR exports expire after 7 days (hourly) / 28 days (weekly) via lifecycle rules:
+Rule                   Prefix              DeleteAfterDays
+---------------------  ------------------  -----------------
+expire-hourly-exports  db-exports/hourly/  7.0
+expire-weekly-exports  db-exports/weekly/  28.0
+
+## 10. Cost check
+Budget    Spent
+--------  ------------------
+50.0      16.264963578525325

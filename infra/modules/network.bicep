@@ -79,7 +79,8 @@ var nsgDefs = [
     rules: [
       allow('Allow-Postgres-From-App', 100, appCidr, dataCidr, 'Tcp', ['5432'])
       allow('Allow-AzureLoadBalancer', 120, 'AzureLoadBalancer', dataCidr, '*', ['0-65535'])
-      allow('Allow-Data-IntraSubnet', 130, dataCidr, dataCidr, '*', ['0-65535'])
+      // Allow-Data-IntraSubnet removed by the OPS-9 hygiene audit (CR-014): the data subnet holds one
+      // PostgreSQL server with high availability disabled, so nothing in the subnet talks to anything else.
     ]
   }
 ]
