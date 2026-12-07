@@ -38,16 +38,15 @@ change would, and fix it with my runbook. This is change record CR-015."
 
 | Step (CompTIA) | Do | Say |
 |---|---|---|
-| — | `scripts/demo-fault.sh inject` then `scripts/demo-fault.sh watch` | "Fault is in. Connections idle out after 30 s, then new ones are blocked." |
+| — | `scripts/demo-fault.sh inject` then `scripts/demo-fault.sh watch` | "Fault is in: someone changed my database firewall rule." (Rehearsal: site failed within 10 s.) |
 | 1. Identify the problem | Reload a product page (error page); `/health` 200 but `/health/deep` 503 | "Web tier is up, the API or database is not. Scope: every page that needs data." |
 | 2. Theory | — | "Database stopped, network blocked, or DNS. Check the cheapest first." |
 | 3. Test the theory | `az postgres flexible-server show -g $RG -n psql-ridgeline-prod-cus-01 --query state -o tsv` → `Ready` | "Not stopped, so not runbook entry 1." |
-|  | `az network nsg rule list -g $RG --nsg-name nsg-data-prod-cus -o table` | "A Deny on 5432 at priority 90 beats my Allow at 100. Not in my port audit (NET-4)." |
-|  | `az monitor activity-log list -g $RG --offset 30m --query "[?contains(operationName.value,'securityRules')].{t:eventTimestamp,op:operationName.value,who:caller}" -o table` | "Who and when — this is the root cause, not just the symptom (TRB-2)." |
-| 4. Plan | — | "Remove the rule; back-out is Bicep redeploy which restores the known-good rule set." |
+|  | `az network nsg rule list -g $RG --nsg-name nsg-data-prod-cus -o table` | "Allow-Postgres-From-App now says **Deny**. My port audit (NET-4) says Allow 5432 from the app subnet. Root cause: a firewall change, not the database." |
+| 4. Plan | — | "Set the rule back to Allow; back-out is a Bicep redeploy, which restores the known-good rule set." |
 | 5. Implement | `scripts/demo-fault.sh fix` | — |
 | 6. Verify | Script polls until `/health/deep` = 200; reload product page | "Recovered. Outage was N min N s from injection (script prints it)." |
-| 7. Document | Open `docs/change-records/CR-015.md`, fill in times | "Lesson: a policy could block NSG changes outside the pipeline." |
+| 7. Document | `az monitor activity-log list -g $RG --offset 30m --query "[?contains(operationName.value,'securityRules')].{t:eventTimestamp,op:operationName.localizedValue,status:status.value,who:caller}" -o table` (who and when; it lags a few minutes, so show it last); open `docs/change-records/CR-015.md`, fill in times | "The activity log gives who and when for the timeline (TRB-2). Lesson: a policy could block NSG changes outside the pipeline." |
 
 If it does not recover in 2 minutes: `scripts/deploy.sh prod infra` (restores all rules from Bicep, ~5 min) —
 keep talking through the operations slide meanwhile.
