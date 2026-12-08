@@ -60,4 +60,5 @@ keep talking through the operations slide meanwhile.
 - **Where are the secrets?** None in code; managed identities everywhere, Entra-only DB auth, Key Vault for the session secret, OIDC for GitHub.
 - **Why a WAF sidecar instead of Application Gateway WAF?** Application Gateway ≈ $250+/month breaks the budget; NGINX + ModSecurity + OWASP CRS in blocking mode in every replica.
 - **What would you do differently?** Rehearse DR monthly from day 1; build log tables as DCR-based; put the tag policy under test (CR-013); keep one "always ready" API instance to remove cold starts.
+- **Isn't `/health/deep` open to anyone?** Yes, so the availability tests can reach it; it shows the version and opens a database connection on each call. In production: remove the version from the public response, require a secret header or allow only the monitoring service tag (`ApplicationInsightsAvailability`), and rate-limit the path at the WAF.
 - **Cost?** $16.5 spent of $50 for the whole project (budget alerts at 50/80/100 %).
