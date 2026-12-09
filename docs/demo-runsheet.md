@@ -1,5 +1,7 @@
 # Milestone 4 demo run sheet (20 min + Q&A)
 
+> **As presented on 2026-12-08:** about 10 minutes, in this order: slides → live website → Azure portal → GitHub. The instructor asked for the real problems and fixes instead of a planned fault, so the live fault fix below (CR-015) was cancelled. Questions: "Show the Bicep" and "How long did the project take?" (answers in the Milestone 4 report, section C). The plan below is kept for reference.
+
 Site: https://ca-ridgeline-web-prod-cus.ashyplant-86e7e949.centralus.azurecontainerapps.io
 Repo: https://github.com/IvanVakal/CPTR-445-FinalProject
 

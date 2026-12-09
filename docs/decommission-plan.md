@@ -25,9 +25,20 @@ purge wait and the optional 30-day hold on the final export.
 
 1. Delete the pipeline's GitHub OIDC trust first, so nothing can redeploy:
    `az identity federated-credential delete -g rg-ridgeline-prod-cus-01 --identity-name id-ridgeline-github-cus-01 -n github-main` (and `-n github-main-immutable`).
-2. Remove GitHub Actions secrets and variables: `gh secret delete AZURE_CLIENT_ID` … `ALERT_EMAIL`; `gh variable delete DB_ADMIN_OBJECT_ID` … `PIPELINE_PRINCIPAL_ID`. Disable the workflows.
-3. Remove subscription-scope role assignments of the pipeline identity (Contributor, RBAC Administrator) and the auditors' Security Reader:
-   `az role assignment delete --assignee <principalId> --scope /subscriptions/<sub>`.
+2. Remove GitHub Actions secrets and variables, then disable the workflows:
+   ```bash
+   for s in ALERT_EMAIL AZURE_CLIENT_ID AZURE_SUBSCRIPTION_ID AZURE_TENANT_ID DB_ADMIN_UPN; do gh secret delete "$s"; done
+   for v in DB_ADMIN_OBJECT_ID PIPELINE_PRINCIPAL_ID; do gh variable delete "$v"; done
+   for w in ci-cd.yml dr-failover.yml rollback.yml synthetic-traffic.yml; do gh workflow disable "$w"; done
+   ```
+3. Remove subscription-scope role assignments of the pipeline identity (Contributor, RBAC Administrator) and the auditors' Security Reader. The IDs are looked up, not stored in the repo:
+   ```bash
+   SUB=$(az account show --query id -o tsv)
+   PID=$(az identity show -g rg-ridgeline-prod-cus-01 -n id-ridgeline-github-cus-01 --query principalId -o tsv)
+   az role assignment delete --assignee "$PID" --scope "/subscriptions/$SUB"
+   AUD=$(az ad group show -g grp-ridgeline-auditors --query id -o tsv)
+   az role assignment delete --assignee "$AUD" --role "Security Reader" --scope "/subscriptions/$SUB"
+   ```
 4. Remove the Entra groups `grp-ridgeline-operators` and `grp-ridgeline-auditors` (`az ad group delete`). Check: `az role assignment list --all --query "[?contains(scope,'ridgeline')]"` returns nothing.
 5. Delete the custom role *Ridgeline Operator* (after its assignments are gone): `az role definition delete -n "Ridgeline Operator"`.
 6. Delete the four `pa-inherit-tag-ifmissing-*` policy assignments (CR-013) and their Tag Contributor role assignments (leave `sys.regionrestriction` and `SecurityCenterBuiltIn`: they belong to Azure for Students and Defender, not this project); delete budget `budget-ridgeline-capstone` last (it guards the teardown itself).
