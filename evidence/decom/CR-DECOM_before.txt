@@ -1,0 +1,100 @@
+# Inventory before decommissioning, 2026-12-15T15:15:32Z
+## rg-ridgeline-prod-cus-01
+Name
+-----------------------------------------------------------------------------------
+log-ridgeline-prod-cus-01
+appi-ridgeline-prod-cus-01
+stridgelineprodcus01
+kv-ridgeline-prod-cus
+ridgeline-prod-cus.private.postgres.database.azure.com
+nsg-web-prod-cus
+nsg-app-prod-cus
+nsg-data-prod-cus
+vnet-ridgeline-prod-cus-01
+ridgeline-prod-cus.private.postgres.database.azure.com/link-vnet-ridgeline-prod-cus
+crridgelineprodcus01
+stridgelinefnprodcus01
+asp-ridgeline-api-prod-cus-01
+func-ridgeline-api-prod-cus-01
+psql-ridgeline-prod-cus-01
+id-ridgeline-web-prod-cus-01
+cae-ridgeline-prod-cus-01
+Application Insights Smart Detection
+Failure Anomalies - appi-ridgeline-prod-cus-01
+id-ridgeline-github-cus-01
+ca-ridgeline-web-prod-cus
+avail-ridgeline-web-prod-cus
+ag-ridgeline-prod-cus-01
+alert-waf-blocks-prod-cus
+alert-db-cpu-prod-cus
+alert-web-5xx-prod-cus
+alert-web-restarts-prod-cus
+alert-availability-prod-cus
+alert-api-errors-prod-cus
+fd4c507d-6ed6-574a-8704-8156c70b1a7e
+## rg-ridgeline-dr-wus3-01
+Name
+---------------------------------------------------------------------------------
+stridgelinedrwus301
+log-ridgeline-dr-wus3-01
+nsg-app-dr-wus3
+ridgeline-dr-wus3.private.postgres.database.azure.com
+nsg-data-dr-wus3
+nsg-web-dr-wus3
+kv-ridgeline-dr-wus3
+vnet-ridgeline-dr-wus3-01
+ridgeline-dr-wus3.private.postgres.database.azure.com/link-vnet-ridgeline-dr-wus3
+## rg-ridgeline-caeinfra-prod-cus-01
+Name
+--------------
+capp-svc-lb-ip
+capp-svc-lb
+## Role assignments with ridgeline in scope or principal
+Role                            Principal                             Scope
+------------------------------  ------------------------------------  -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Storage Queue Data Contributor  9f62625d-060e-40f9-bb09-1db5db99a454  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelinefnprodcus01
+Storage Table Data Contributor  9f62625d-060e-40f9-bb09-1db5db99a454  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelinefnprodcus01
+Storage Blob Data Owner         9f62625d-060e-40f9-bb09-1db5db99a454  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelinefnprodcus01
+AcrPull                         88ec4aef-960b-4bcd-81b1-cd74c0aac462  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01
+Key Vault Secrets User          88ec4aef-960b-4bcd-81b1-cd74c0aac462  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.KeyVault/vaults/kv-ridgeline-prod-cus
+Storage Blob Data Reader        88ec4aef-960b-4bcd-81b1-cd74c0aac462  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelineprodcus01
+Storage Blob Data Contributor   9f62625d-060e-40f9-bb09-1db5db99a454  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-dr-wus3-01/providers/Microsoft.Storage/storageAccounts/stridgelinedrwus301
+Security Reader                 grp-ridgeline-auditors                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644
+Log Analytics Reader            grp-ridgeline-auditors                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+Reader                          grp-ridgeline-auditors                /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+Ridgeline Operator              grp-ridgeline-operators               /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01
+AcrPush                         8f04ce44-3ebc-4067-8896-9e2c4091f37c  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01
+Storage Blob Data Contributor   8f04ce44-3ebc-4067-8896-9e2c4091f37c  /subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelineprodcus01
+## Policy assignments
+Name                                  Display
+------------------------------------  -------------------------------------------------------------------------
+sys.regionrestriction                 Allowed resource deployment regions
+pa-inherit-tag-ifmissing-costcenter   Ridgeline: inherit the CostCenter tag from the resource group if missing
+pa-inherit-tag-ifmissing-owner        Ridgeline: inherit the Owner tag from the resource group if missing
+pa-inherit-tag-ifmissing-project      Ridgeline: inherit the Project tag from the resource group if missing
+pa-inherit-tag-ifmissing-environment  Ridgeline: inherit the Environment tag from the resource group if missing
+SecurityCenterBuiltIn                 ASC Default (subscription: 28ab2d83-400c-4ac0-ab61-0b76a19be644)
+## Locks
+Name                    Rg
+----------------------  ------------------------
+lock-psql-cannotdelete  rg-ridgeline-prod-cus-01
+lock-kv-cannotdelete    rg-ridgeline-prod-cus-01
+## Budgets
+N                          Amount
+-------------------------  --------
+student-credit-budget      10.0
+budget-ridgeline-capstone  50.0
+## Diagnostic settings (subscription)
+diag-activitylog-to-log-ridgeline
+## Groups
+grp-ridgeline-auditors
+grp-ridgeline-operators
+## Custom roles
+Ridgeline Operator
+## Defender plans (Standard)
+CloudPosture
+Discovery
+FoundationalCspm
+## Federated credentials
+github-main
+github-main-immutable

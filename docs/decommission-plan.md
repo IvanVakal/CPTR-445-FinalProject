@@ -48,7 +48,7 @@ purge wait and the optional 30-day hold on the final export.
 | Step | Action | Why this order |
 |---|---|---|
 | 1 | Stop traffic: disable the availability test, deactivate the web revision | No alerts storm, no new orders |
-| 2 | Remove the locks (SEC-7): `az lock delete -n lock-psql-cannotdelete …`, `lock-kv-cannotdelete` | Locks block deletion by design |
+| 2 | Remove the locks (SEC-7). They sit on the database and Key Vault, not on the group, so delete them by ID: `for id in $(az lock list -g rg-ridgeline-prod-cus-01 --query "[].id" -o tsv); do az lock delete --ids "$id"; done` | Locks block deletion by design (a group delete is refused while they exist, as found in CR-DECOM) |
 | 3 | `az group delete -n rg-ridgeline-dr-wus3-01` (after the final export's 30-day hold, or immediately if not needed) | Holds the last copy of customer data |
 | 4 | `az group delete -n rg-ridgeline-prod-cus-01` | Deletes app, API, database, storage, ACR, workspace, alerts, identities; the Container Apps infrastructure group `rg-ridgeline-caeinfra-prod-cus-01` is removed with the environment |
 | 5 | Delete the subscription activity-log diagnostic setting `diag-activitylog-to-log-ridgeline` | It points at the deleted workspace |

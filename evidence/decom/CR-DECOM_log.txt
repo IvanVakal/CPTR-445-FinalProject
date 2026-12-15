@@ -1,0 +1,142 @@
+# CR-DECOM log, started 2026-12-15T15:16:09Z
+## 2.1 Federated credentials
+deleted github-main
+deleted github-main-immutable
+## 2.2 GitHub secrets, variables, workflows
+secret ALERT_EMAIL deleted
+secret AZURE_CLIENT_ID deleted
+secret AZURE_SUBSCRIPTION_ID deleted
+secret AZURE_TENANT_ID deleted
+secret DB_ADMIN_UPN deleted
+variable DB_ADMIN_OBJECT_ID deleted
+variable PIPELINE_PRINCIPAL_ID deleted
+workflow dr-failover.yml disabled
+workflow rollback.yml disabled
+## 2.3 Pipeline identity and auditor subscription roles
+Contributor	/subscriptions/<sub>
+Role Based Access Control Administrator	/subscriptions/<sub>
+AcrPush	/subscriptions/<sub>/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.ContainerRegistry/registries/crridgelineprodcus01
+Storage Blob Data Contributor	/subscriptions/<sub>/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Storage/storageAccounts/stridgelineprodcus01
+pipeline subscription roles deleted
+(eval):14: bad math expression: operator expected at `f0f8039-77...'
+grp-ridgeline-auditors assignments: Security Reader,Log Analytics Reader,Reader,
+  all grp-ridgeline-auditors assignments deleted
+grp-ridgeline-operators assignments: Ridgeline Operator,
+ERROR: No matched assignments were found to delete
+## 2.4 Entra groups
+group grp-ridgeline-auditors deleted
+group grp-ridgeline-operators deleted
+## 2.5 Custom role
+ERROR: (RoleDefinitionHasAssignments) There are existing role assignments referencing role 38d50d91-eb58-57bd-9630-0219633360fe. The role assignments must be deleted before the role can be deleted.
+Code: RoleDefinitionHasAssignments
+Message: There are existing role assignments referencing role 38d50d91-eb58-57bd-9630-0219633360fe. The role assignments must be deleted before the role can be deleted.
+## 2.6 Tag policy assignments and their roles
+pa-inherit-tag-ifmissing-costcenter roles deleted
+pa-inherit-tag-ifmissing-costcenter deleted
+pa-inherit-tag-ifmissing-owner roles deleted
+pa-inherit-tag-ifmissing-owner deleted
+pa-inherit-tag-ifmissing-project roles deleted
+pa-inherit-tag-ifmissing-project deleted
+pa-inherit-tag-ifmissing-environment roles deleted
+pa-inherit-tag-ifmissing-environment deleted
+## 2.7 Defender CSPM to Free (Owner approved)
+Free
+## 2.5 retry: orphaned Ridgeline Operator assignment
+ERROR: The command failed with an unexpected error. Here is the traceback:
+ERROR: No value for given attribute
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/knack/cli.py", line 233, in invoke
+    cmd_result = self.invocation.execute(args)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/core/commands/__init__.py", line 677, in execute
+    raise ex
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/core/commands/__init__.py", line 820, in _run_jobs_serially
+    results.append(self._run_job(expanded_arg, cmd_copy))
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/core/commands/__init__.py", line 789, in _run_job
+    result = cmd_copy(params)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/core/commands/__init__.py", line 335, in __call__
+    return self.handler(*args, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/core/commands/command_operation.py", line 120, in handler
+    return op(**command_args)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/command_modules/role/custom.py", line 376, in list_role_assignments
+    assignments = _search_role_assignments(assignments_client, definitions_client,
+                                           scope, assignee_object_id, role,
+                                           include_inherited, include_groups)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/command_modules/role/custom.py", line 706, in _search_role_assignments
+    role_id = _resolve_role_id(role, scope, definitions_client)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/cli/command_modules/role/custom.py", line 916, in _resolve_role_id
+    role_defs = list(definitions_client.list(scope, filter="roleName eq '{}'".format(role)))
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/core/paging.py", line 136, in __next__
+    return next(self._page_iterator)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/core/paging.py", line 82, in __next__
+    self._response = self._get_next(self.continuation_token)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/mgmt/authorization/operations/_operations.py", line 11230, in get_next
+    _request = prepare_request(next_link)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/mgmt/authorization/operations/_operations.py", line 11194, in prepare_request
+    _request = build_role_definitions_list_request(
+        scope=scope,
+    ...<3 lines>...
+        params=_params,
+    )
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/mgmt/authorization/operations/_operations.py", line 2158, in build_role_definitions_list_request
+    "scope": _SERIALIZER.url("scope", scope, "str", skip_quote=True),
+             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/mgmt/authorization/_utils/serialization.py", line 700, in url
+    output = self.serialize_data(data, data_type, **kwargs)
+  File "/opt/homebrew/Cellar/azure-cli/2.90.0/libexec/lib/python3.14/site-packages/azure/mgmt/authorization/_utils/serialization.py", line 777, in serialize_data
+    raise ValueError("No value for given attribute")
+ValueError: No value for given attribute
+To check existing issues, please visit: https://github.com/Azure/azure-cli/issues
+
+ERROR: (RoleDefinitionHasAssignments) There are existing role assignments referencing role 38d50d91-eb58-57bd-9630-0219633360fe. The role assignments must be deleted before the role can be deleted.
+Code: RoleDefinitionHasAssignments
+Message: There are existing role assignments referencing role 38d50d91-eb58-57bd-9630-0219633360fe. The role assignments must be deleted before the role can be deleted.
+/subscriptions/<sub>/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.Authorization/roleAssignments/8d359cba-7188-56dc-8a73-5dc26f3a2224
+operator assignment deleted
+custom role deleted
+## 3.2 Locks
+ERROR: Unexpected --resource-type for lock lock-psql-cannotdelete, expected flexibleServers
+ERROR: Unexpected --resource-type for lock lock-kv-cannotdelete, expected vaults
+## 3.3 DR group (final export not kept, Owner decision)  15:17:41
+rg-ridgeline-dr-wus3-01 deleted 15:20:03
+## 3.4 Production group  15:20:03
+ERROR: (ScopeLocked) The scope '/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01' cannot perform delete operation because following scope(s) are locked: '/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-ridgeline-prod-cus-01'. Please remove the lock and try again.
+Code: ScopeLocked
+Message: The scope '/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01' cannot perform delete operation because following scope(s) are locked: '/subscriptions/28ab2d83-400c-4ac0-ab61-0b76a19be644/resourcegroups/rg-ridgeline-prod-cus-01/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-ridgeline-prod-cus-01'. Please remove the lock and try again.
+## 3.5 Activity-log diagnostic setting
+diag setting deleted
+## groups left
+rg-ridgeline-prod-cus-01
+rg-ridgeline-caeinfra-prod-cus-01
+## 3.2 retry: locks are on the resources (DB, Key Vault), not the group; deleted by ID
+deleted lock-psql-cannotdelete
+deleted lock-kv-cannotdelete
+locks left: 0
+## 3.4 retry: production group  15:20:20
+rg-ridgeline-prod-cus-01 deleted 15:47:25
+## groups left
+## 3.6 Soft-deleted Key Vaults
+Name                   Deleted                    PurgeAfter                 Protect
+---------------------  -------------------------  -------------------------  ---------
+kv-ridgeline-prod-cus  2026-12-15T15:20:28+00:00  2026-12-22T15:20:28+00:00  True
+kv-ridgeline-dr-wus3   2026-12-15T15:17:51+00:00  2026-12-22T15:17:51+00:00  True
+Message: Operation 'DeletedVaultPurge' is not allowed.
+Message: Operation 'DeletedVaultPurge' is not allowed.
+## Budget (last)
+WARNING: Command group 'consumption' is in preview and under development. Reference and support levels: https://aka.ms/CLI_refstatus
+budget-ridgeline-capstone deleted
+## 4. Verification  2026-12-15T15:48:58Z
+resource groups with ridgeline: []
+resources tagged Project=ridgeline-capstone: 0
+resources with ridgeline in name: 0
+role assignments with ridgeline in scope: 0
+custom roles: []
+groups grp-ridgeline*: []
+policy assignments: sys.regionrestriction SecurityCenterBuiltIn 
+budgets: student-credit-budget 
+subscription diag settings: []
+Defender paid plans: Discovery FoundationalCspm 
+GitHub secrets: [] variables: []
+resource groups left in subscription: NetworkWatcherRG chatrooms-rg 
